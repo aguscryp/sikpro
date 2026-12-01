@@ -12,7 +12,7 @@
             --bg-1: #010409;
             --bg-2: #030914;
             --bg-3: #07162e;
-            --panel: rgba(5, 16, 35, 0.88);
+            --panel: rgba(5, 16, 35, 0.9);
             --border: rgba(56, 189, 248, 0.18);
             --border-strong: rgba(56, 189, 248, 0.45);
             --blue: #1d4ed8;
@@ -20,6 +20,7 @@
             --cyan: #38bdf8;
             --emerald: #10b981;
             --gold: #f59e0b;
+            --red: #ef4444;
             --text: #f1f5f9;
             --text-soft: #94a3b8;
             --text-dim: #64748b;
@@ -94,7 +95,7 @@
 
         .chat-shell {
             width: 100%;
-            max-width: 770px;
+            max-width: 780px;
             max-height: calc(100dvh - 32px);
             height: 100%;
             display: flex;
@@ -206,30 +207,52 @@
             white-space: nowrap;
         }
 
-        .sound-toggle {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            background: rgba(15, 23, 42, 0.82);
+        /* Logotipo / Cápsula Empresarial de Audio */
+        .sound-badge {
+            height: 32px;
+            padding: 0 11px;
+            border-radius: 8px;
+            border: 1px solid rgba(56, 189, 248, 0.34);
+            background: linear-gradient(180deg, rgba(12, 31, 63, 0.9), rgba(5, 15, 34, 0.95));
             color: var(--cyan);
-            font-size: 0.86rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.55px;
+            text-transform: uppercase;
             cursor: pointer;
             display: inline-flex;
             align-items: center;
-            justify-content: center;
+            gap: 7px;
             transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
         }
 
-        .sound-toggle:hover {
+        .sound-badge:hover {
             border-color: var(--cyan);
-            background: rgba(29, 78, 216, 0.35);
+            background: rgba(29, 78, 216, 0.28);
             color: #ffffff;
         }
 
-        .sound-toggle.muted {
+        .sound-badge .audio-logo-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--cyan);
+            font-size: 0.72rem;
+        }
+
+        .sound-badge.muted {
             color: var(--text-soft);
             border-color: rgba(148, 163, 184, 0.22);
+            background: rgba(15, 23, 42, 0.75);
+        }
+
+        .sound-badge.muted .audio-logo-mark {
+            background: rgba(148, 163, 184, 0.12);
+            color: var(--text-soft);
         }
 
         .meter-bar {
@@ -246,11 +269,19 @@
             transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        /* Cuerpo del Chat */
+        /* Cuerpo del Chat + Flecha Animada de Lectura Inferior */
+        .chat-body-wrap {
+            position: relative;
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
         .chat-body {
             flex: 1 1 auto;
             min-height: 0;
-            padding: 20px;
+            padding: 20px 20px 34px;
             overflow-y: auto;
             overflow-x: hidden;
             display: flex;
@@ -271,6 +302,45 @@
         .chat-body::-webkit-scrollbar-thumb {
             background: rgba(56, 189, 248, 0.25);
             border-radius: 999px;
+        }
+
+        .scroll-down-cue {
+            position: absolute;
+            right: 22px;
+            bottom: 12px;
+            z-index: 5;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            border: 1px solid rgba(56, 189, 248, 0.55);
+            background: linear-gradient(135deg, rgba(11, 33, 71, 0.96), rgba(3, 13, 30, 0.98));
+            color: var(--cyan);
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55), 0 0 16px rgba(56, 189, 248, 0.25);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(6px);
+            transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .scroll-down-cue.visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .scroll-down-cue i {
+            animation: arrowBob 1.15s infinite ease-in-out;
+        }
+
+        @keyframes arrowBob {
+            0%, 100% { transform: translateY(-2px); }
+            50% { transform: translateY(3px); }
         }
 
         .msg-row {
@@ -461,10 +531,10 @@
             font-weight: 600;
         }
 
-        /* Ficha Resumen */
+        /* Semáforo y Ficha Resumen Ejecutiva */
         .summary-sheet {
             width: 100%;
-            background: rgba(2, 7, 17, 0.88);
+            background: rgba(2, 7, 17, 0.9);
             border: 1px solid var(--border-strong);
             border-radius: 16px;
             padding: 16px 18px;
@@ -483,8 +553,61 @@
             letter-spacing: 0.6px;
             color: var(--cyan);
             padding-bottom: 10px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .semaforo-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            font-size: 0.84rem;
+            font-weight: 700;
+        }
+
+        .semaforo-banner.verde {
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(52, 211, 153, 0.45);
+            color: #a7f3d0;
+        }
+
+        .semaforo-banner.amarillo {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            color: #fde68a;
+        }
+
+        .semaforo-banner.rojo {
+            background: rgba(239, 68, 68, 0.14);
+            border: 1px solid rgba(248, 113, 113, 0.45);
+            color: #fecaca;
+        }
+
+        .s-dot {
+            width: 12px;
+            height: 12px;
+            min-width: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .semaforo-banner.verde .s-dot {
+            background: #10b981;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.9);
+        }
+
+        .semaforo-banner.amarillo .s-dot {
+            background: #f59e0b;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.9);
+        }
+
+        .semaforo-banner.rojo .s-dot {
+            background: #ef4444;
+            box-shadow: 0 0 10px rgba(239, 68, 68, 0.9);
         }
 
         .s-row {
@@ -516,7 +639,7 @@
         .chat-controls {
             flex-shrink: 0;
             padding: 15px 20px 18px;
-            background: linear-gradient(180deg, rgba(4, 12, 27, 0.82), rgba(2, 7, 16, 0.98));
+            background: linear-gradient(180deg, rgba(4, 12, 27, 0.85), rgba(2, 7, 16, 0.98));
             border-top: 1px solid var(--border);
         }
 
@@ -699,9 +822,10 @@
                 font-size: 0.65rem;
                 padding: 6px 10px;
             }
-            .chat-body { padding: 15px; }
+            .chat-body { padding: 15px 15px 38px; }
             .bubble { max-width: 94%; font-size: 0.9rem; }
             .insight-card { max-width: 100%; }
+            .scroll-down-cue { right: 14px; bottom: 10px; }
             .chat-controls { padding: 12px 15px 15px; }
             .input-bar { flex-direction: column; align-items: stretch; }
             .btn-send { width: 100%; }
@@ -733,8 +857,9 @@
                     <div class="top-plaque">
                         +3,800 CLIENTES · 100% LEGAL
                     </div>
-                    <button type="button" class="sound-toggle" id="btnSoundToggle" title="Activar / silenciar sonidos del chat" aria-label="Activar o silenciar sonidos del chat">
-                        <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+                    <button type="button" class="sound-badge" id="btnSoundToggle" title="Activar o silenciar aviso de audio corporativo" aria-label="Activar o silenciar aviso de audio corporativo">
+                        <span class="audio-logo-mark"><i class="fa-solid fa-wave-square" id="soundIcon"></i></span>
+                        <span id="soundLabel">Audio · On</span>
                     </button>
                 </div>
             </div>
@@ -743,7 +868,13 @@
                 <div class="meter-fill" id="meterFill"></div>
             </div>
 
-            <div class="chat-body" id="chatBody"></div>
+            <div class="chat-body-wrap">
+                <div class="chat-body" id="chatBody"></div>
+                <button type="button" class="scroll-down-cue" id="scrollDownCue" title="Ir al final del chat">
+                    <span>Más abajo</span>
+                    <i class="fa-solid fa-angles-down"></i>
+                </button>
+            </div>
 
             <div class="chat-controls" id="chatControls"></div>
         </div>
@@ -780,7 +911,7 @@
                 `${operadorActual.nombre} · ${operadorActual.rol}`;
         }
 
-        // --- SONIDOS Y EFECTOS DE CHAT (WEB AUDIO API) ---
+        // --- SONIDOS CORPORATIVOS SOBRIOS (WEB AUDIO API) ---
         let soundEnabled = true;
         let audioCtx = null;
 
@@ -796,6 +927,22 @@
             return audioCtx;
         }
 
+        function playCorporateTone(ctx, freq, startTime, duration, peakGain, type = "sine") {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+
+            gain.gain.setValueAtTime(0.0001, startTime);
+            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+        }
+
         function playChatSound(type) {
             if (!soundEnabled) return;
             const ctx = ensureAudioCtx();
@@ -804,73 +951,32 @@
             const now = ctx.currentTime;
 
             if (type === "send") {
-                // Pop suave ascendente al enviar
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = "sine";
-                osc.frequency.setValueAtTime(520, now);
-                osc.frequency.exponentialRampToValueAtTime(780, now + 0.085);
-
-                gain.gain.setValueAtTime(0.001, now);
-                gain.gain.linearRampToValueAtTime(0.065, now + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
-
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(now);
-                osc.stop(now + 0.1);
+                playCorporateTone(ctx, 440, now, 0.055, 0.032, "sine");
             } else if (type === "receive") {
-                // Doble nota sutil de mensaje entrante
-                [640, 860].forEach((freq, idx) => {
-                    const t0 = now + idx * 0.065;
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = "triangle";
-                    osc.frequency.setValueAtTime(freq, t0);
-                    osc.frequency.exponentialRampToValueAtTime(freq * 1.06, t0 + 0.08);
-
-                    gain.gain.setValueAtTime(0.001, t0);
-                    gain.gain.linearRampToValueAtTime(0.05, t0 + 0.015);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.09);
-
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(t0);
-                    osc.stop(t0 + 0.095);
-                });
+                playCorporateTone(ctx, 440, now, 0.14, 0.036, "sine");
+                playCorporateTone(ctx, 659.25, now + 0.075, 0.18, 0.032, "sine");
             } else if (type === "complete") {
-                // Acorde breve de ficha lista
-                [587.33, 783.99, 987.77].forEach((freq, idx) => {
-                    const t0 = now + idx * 0.08;
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = "sine";
-                    osc.frequency.setValueAtTime(freq, t0);
-
-                    gain.gain.setValueAtTime(0.001, t0);
-                    gain.gain.linearRampToValueAtTime(0.055, t0 + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.18);
-
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(t0);
-                    osc.stop(t0 + 0.19);
-                });
+                playCorporateTone(ctx, 523.25, now, 0.18, 0.034, "sine");
+                playCorporateTone(ctx, 783.99, now + 0.09, 0.24, 0.032, "sine");
             }
         }
 
         const btnSoundToggle = document.getElementById("btnSoundToggle");
         const soundIcon = document.getElementById("soundIcon");
+        const soundLabel = document.getElementById("soundLabel");
+
         btnSoundToggle.addEventListener("click", () => {
             soundEnabled = !soundEnabled;
             if (soundEnabled) {
                 btnSoundToggle.classList.remove("muted");
-                soundIcon.className = "fa-solid fa-volume-high";
+                soundIcon.className = "fa-solid fa-wave-square";
+                soundLabel.textContent = "Audio · On";
                 ensureAudioCtx();
                 playChatSound("receive");
             } else {
                 btnSoundToggle.classList.add("muted");
                 soundIcon.className = "fa-solid fa-volume-xmark";
+                soundLabel.textContent = "Audio · Off";
             }
         });
 
@@ -951,29 +1057,60 @@
             nombre: "",
             edad: "",
             trabajo: "",
-            quiereSolicitar: "",
-            quiereHacerseCliente: "",
-            disponibilidad10k: "",
-            detalle10k: "",
+            ingresoMensual: "",
             nivelConfianza: "",
             dudaConfianza: "",
+            quiereSolicitar: "",
+            quiereHacerseCliente: "",
+            semaforoColor: "ROJO",
+            semaforoEtiqueta: "",
+            disponibilidad10k: "",
+            detalle10k: "",
             devolucionTipo: "",
             diaSemana: "",
-            alias: ""
+            alias: "",
+            calificacionAtencion: ""
         };
 
         const chatBody = document.getElementById("chatBody");
         const chatControls = document.getElementById("chatControls");
         const meterFill = document.getElementById("meterFill");
+        const scrollDownCue = document.getElementById("scrollDownCue");
         let isBusy = false;
 
         function setMeter(pct) {
             meterFill.style.width = Math.min(100, Math.max(0, pct)) + "%";
         }
 
-        function scrollDown() {
+        function updateScrollCueVisibility() {
+            const distanceToBottom = chatBody.scrollHeight - chatBody.clientHeight - chatBody.scrollTop;
+            if (distanceToBottom > 42) {
+                scrollDownCue.classList.add("visible");
+            } else {
+                scrollDownCue.classList.remove("visible");
+            }
+        }
+
+        chatBody.addEventListener("scroll", updateScrollCueVisibility, { passive: true });
+        scrollDownCue.addEventListener("click", () => {
+            chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+        });
+
+        function revealElementSmart(el, forceTopOnLarge = false) {
             requestAnimationFrame(() => {
-                chatBody.scrollTop = chatBody.scrollHeight;
+                if (!el) {
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                    updateScrollCueVisibility();
+                    return;
+                }
+                const isTall = forceTopOnLarge || el.offsetHeight > chatBody.clientHeight * 0.55;
+                if (isTall) {
+                    const targetTop = Math.max(0, el.offsetTop - 12);
+                    chatBody.scrollTo({ top: targetTop, behavior: "smooth" });
+                } else {
+                    chatBody.scrollTo({ top: chatBody.scrollHeight, behavior: "smooth" });
+                }
+                setTimeout(updateScrollCueVisibility, 260);
             });
         }
 
@@ -1000,7 +1137,7 @@
                 </div>
             `;
             chatBody.appendChild(row);
-            scrollDown();
+            revealElementSmart(row, false);
 
             return new Promise((resolve) => {
                 setTimeout(() => {
@@ -1018,11 +1155,11 @@
             return Math.min(2650, Math.max(1050, plain.length * 24 + jitter));
         }
 
-        function pauseBetween(ms = 550) {
+        function pauseBetween(ms = 520) {
             return new Promise((resolve) => setTimeout(resolve, ms));
         }
 
-        async function botSay(html, soundType = "receive") {
+        async function botSay(html, soundType = "receive", keepStartVisible = false) {
             await showTyping(calcTypingMs(html));
             const row = document.createElement("div");
             row.className = "msg-row bot";
@@ -1032,7 +1169,8 @@
             `;
             chatBody.appendChild(row);
             playChatSound(soundType);
-            scrollDown();
+            revealElementSmart(row, keepStartVisible);
+            return row;
         }
 
         function addUserMessage(text) {
@@ -1045,7 +1183,7 @@
                 <div class="bubble">${escapeHtml(text)}</div>
             `;
             chatBody.appendChild(row);
-            scrollDown();
+            revealElementSmart(row, false);
         }
 
         function addInsightCard(variant, badgeText, bodyHtml, quoteText, authorText) {
@@ -1061,7 +1199,7 @@
                 ${authorText ? `<div class="testimonial-author">— ${authorText}</div>` : ""}
             `;
             chatBody.appendChild(card);
-            scrollDown();
+            revealElementSmart(card, true);
         }
 
         function escapeHtml(str) {
@@ -1114,6 +1252,7 @@
                     submit();
                 }
             });
+            updateScrollCueVisibility();
         }
 
         function setChoiceControl(options) {
@@ -1131,7 +1270,7 @@
                 });
                 row.appendChild(b);
             });
-            scrollDown();
+            updateScrollCueVisibility();
         }
 
         // --- FLUJO DE LA CONVERSACIÓN ---
@@ -1146,7 +1285,7 @@
             await botSay(
                 `¡Hola! Soy <span class="hl-cyan">${escapeHtml(operadorActual.nombre)}</span>, de la mesa de <strong>Gestión Online</strong>. Operamos de manera <strong>100% legal</strong> con más de <strong>3,800 clientes satisfechos</strong> y hoy tenemos <strong>12 operadores activos</strong> atendiendo.`
             );
-            await pauseBetween(500);
+            await pauseBetween(480);
             await botSay(`¿<strong>En qué podemos ayudarte</strong>?`);
 
             setChoiceControl([
@@ -1154,7 +1293,7 @@
                     html: `<i class="fa-solid fa-hand-holding-dollar"></i> Quiero solicitar un préstamo`,
                     onClick: () => {
                         addUserMessage("Quiero solicitar un préstamo");
-                        setMeter(14);
+                        setMeter(13);
                         askMonto();
                     }
                 },
@@ -1192,7 +1331,7 @@
                     if (!val) return false;
                     state.monto = formatMoney(val);
                     addUserMessage(state.monto);
-                    setMeter(24);
+                    setMeter(21);
                     askNombre();
                     return true;
                 },
@@ -1209,7 +1348,7 @@
                     if (val.length < 3) return false;
                     state.nombre = val;
                     addUserMessage(state.nombre);
-                    setMeter(34);
+                    setMeter(30);
                     addInsightCard(
                         "proof-variant",
                         "Trayectoria Verificada · +3,800 Clientes",
@@ -1234,7 +1373,7 @@
                     if (Number.isNaN(ageNum) || ageNum < 18 || ageNum > 99) return false;
                     state.edad = `${ageNum} años`;
                     addUserMessage(state.edad);
-                    setMeter(43);
+                    setMeter(38);
                     askTrabajo();
                     return true;
                 },
@@ -1251,11 +1390,28 @@
                     if (val.length < 2) return false;
                     state.trabajo = val;
                     addUserMessage(state.trabajo);
-                    setMeter(52);
-                    askConfianzaInicial();
+                    setMeter(46);
+                    askIngresoMensual();
                     return true;
                 },
                 "Indica a qué te dedicás actualmente."
+            );
+        }
+
+        async function askIngresoMensual() {
+            await botSay(`¿<strong>Cuánto ganás por mes aproximadamente</strong>?`);
+            setInputControl(
+                "Ej. $650.000 o 800000",
+                "text",
+                (val) => {
+                    if (!val) return false;
+                    state.ingresoMensual = formatMoney(val);
+                    addUserMessage(state.ingresoMensual);
+                    setMeter(54);
+                    askConfianzaInicial();
+                    return true;
+                },
+                "Ingresa tu ingreso mensual aproximado."
             );
         }
 
@@ -1271,7 +1427,7 @@
                         state.nivelConfianza = "Busca confirmar seriedad y legalidad";
                         state.dudaConfianza = "Que la operación sea 100% real y legal";
                         addUserMessage("Que sea 100% real y legal");
-                        setMeter(61);
+                        setMeter(62);
                         await responderConfianza(
                             `Totalmente comprensible. Contamos con más de <strong>3,800 clientes satisfechos</strong> y trabajamos con un circuito claro y verificable, sin vueltas ni letra chica oculta.`
                         );
@@ -1285,7 +1441,7 @@
                         state.nivelConfianza = "Busca trato humano y transparente";
                         state.dudaConfianza = "Trato directo y sin engaños";
                         addUserMessage("Trato directo y sin engaños");
-                        setMeter(61);
+                        setMeter(62);
                         await responderConfianza(
                             `Por eso te atiende un asesor real como yo junto a nuestros <strong>12 operadores activos</strong>: cada paso se acuerda de frente y queda asentado en tu ficha.`
                         );
@@ -1305,7 +1461,7 @@
                                 state.nivelConfianza = "Expresó su consulta de confianza";
                                 state.dudaConfianza = val;
                                 addUserMessage(val);
-                                setMeter(61);
+                                setMeter(62);
                                 await responderConfianza(
                                     `Lo tengo en cuenta y lo dejamos asentado en tu ficha para que tu operador lo aborde con total claridad. Ya son más de <strong>3,800 clientes</strong> que avanzaron con este mismo respaldo.`
                                 );
@@ -1327,7 +1483,7 @@
                 `Lo que más me dio confianza fue que me respondieron todo sin evasivas y cumplimos tal como se habló.`,
                 `Valeria R. · +3,800 clientes atendidos`
             );
-            await pauseBetween(550);
+            await pauseBetween(500);
         }
 
         async function askOfertaInicial() {
@@ -1358,14 +1514,15 @@
             ]);
         }
 
-        // Explicación clara y directa en un solo mensaje + recuadro "¡Ojo!"
         async function askPasoCliente() {
             await botSay(
                 `Te lo detallo claro para que lo tengas bien presente: al no figurar como cliente en el sistema, primero se habilita una operación pequeña de <span class="hl-cyan">$10.000</span> a devolver <span class="hl-cyan">$20.000</span> (en el día o en la semana) para que <strong>figures como cliente dentro del Área de Clientes</strong>, y recién de ahí se tramita el monto mayor de <span class="hl-gold">${escapeHtml(state.monto)}</span>.<br><br>
                 <div class="ojo-box">
                     <strong>¡Ojo!</strong> Esto se puede tramitar <strong>todo en el mismo día</strong>: si buscás <strong>${escapeHtml(state.monto)}</strong>, primero hacemos el monto pequeño (<strong>$10.000</strong> a devolver <strong>$20.000</strong>) y de ahí tramitamos el más grande sin problema.
                 </div><br>
-                ¿<strong>Querés hacerte cliente</strong> para avanzar con este paso?`
+                ¿<strong>Querés hacerte cliente</strong> para avanzar con este paso?`,
+                "receive",
+                true
             );
 
             addInsightCard(
@@ -1376,21 +1533,24 @@
                 null
             );
 
-            presentPasoClienteChoices();
+            presentPasoClienteChoices(true);
         }
 
-        function presentPasoClienteChoices() {
-            setChoiceControl([
+        function presentPasoClienteChoices(includeWhyButton = true) {
+            const choices = [
                 {
                     html: `<i class="fa-solid fa-user-plus"></i> Sí, quiero hacerme cliente`,
                     onClick: () => {
                         state.quiereHacerseCliente = "Sí, quiere hacerse cliente";
                         addUserMessage("Sí, quiero hacerme cliente");
-                        setMeter(79);
+                        setMeter(78);
                         askFiltroDiezMil();
                     }
-                },
-                {
+                }
+            ];
+
+            if (includeWhyButton) {
+                choices.push({
                     html: `<i class="fa-solid fa-circle-question"></i> ¿Por qué tengo que sacar sí o sí un monto pequeño?`,
                     alt: true,
                     onClick: async () => {
@@ -1398,106 +1558,94 @@
                         await botSay(
                             `Porque es el requisito del sistema para que <strong>figures como cliente en el Área de Clientes</strong>. Una vez registrado/a como cliente, se habilita el trámite por <strong>${escapeHtml(state.monto)}</strong> sin inconvenientes. ¿<strong>Querés hacerte cliente</strong>?`
                         );
-                        presentPasoClienteChoices();
+                        // Una vez respondido, ya no se vuelve a mostrar el mismo botón repetitivo
+                        presentPasoClienteChoices(false);
                     }
-                }
-            ]);
+                });
+            }
+
+            setChoiceControl(choices);
         }
 
         async function askFiltroDiezMil() {
             await botSay(
-                `Aclaración importante: <span class="hl-green">vos no tenés que pagar nada por adelantado</span>; el circuito es que <strong>nosotros te enviamos los $10.000</strong> y vos <strong>solo realizás la devolución de $20.000 luego de que te enviemos esos $10.000</strong>.<br><br>Teniendo esto claro, ¿<strong>estás de acuerdo y listo/a para manejar los $10.000</strong> bajo esa mecánica y avanzar con tu alta como cliente?`
+                `Aclaración importante: <span class="hl-green">vos no tenés que pagar nada por adelantado</span>; el circuito es que <strong>nosotros te enviamos los $10.000</strong> y vos <strong>solo realizás la devolución de $20.000 luego de que te enviemos esos $10.000</strong>.<br><br>¿<strong>Contás con los $10.000 y vas a tramitar / devolver hoy</strong>, o necesitás agendar un día de la semana?`,
+                "receive",
+                true
             );
 
             setChoiceControl([
                 {
-                    html: `<i class="fa-solid fa-check-circle"></i> Sí, claro (no pago nada antes, devuelvo $20.000 luego de recibir los $10.000)`,
+                    html: `<i class="fa-solid fa-circle-check" style="color:#34d399;"></i> Sí, tengo los $10.000 y tramitamos hoy`,
                     onClick: async () => {
-                        state.disponibilidad10k = "Sí, de acuerdo con recibir $10.000 y devolver $20.000 luego (sin pagar nada antes)";
-                        state.detalle10k = "Sin pago previo; devolución de $20.000 posterior al envío de los $10.000";
-                        addUserMessage("Sí, claro (no pago nada antes, devuelvo $20.000 luego de recibir los $10.000)");
-                        setMeter(87);
-                        await botSay(
-                            `Excelente, queda clarísimo: <span class="hl-green">cero adelantos ni pagos previos</span>, recibís los <span class="hl-cyan">$10.000</span> y luego realizás la devolución de <span class="hl-gold">$20.000</span> para quedar habilitado/a y avanzar con <span class="hl-cyan">${escapeHtml(state.monto)}</span>.`
-                        );
-                        askCuandoDevolver();
-                    }
-                },
-                {
-                    html: `<i class="fa-solid fa-clock"></i> Lo organizo para más adelante en la semana`,
-                    alt: true,
-                    onClick: () => {
-                        state.disponibilidad10k = "Lo coordina más adelante en la semana";
-                        addUserMessage("Lo coordina más adelante en la semana");
-                        setMeter(84);
-                        askDetalleDiezMil();
-                    }
-                }
-            ]);
-        }
-
-        async function askDetalleDiezMil() {
-            await botSay(
-                `Sin problema, recordá que <strong>no tenés que pagar nada antes</strong> (solo devolver <strong>$20.000</strong> luego de que te enviemos los <strong>$10.000</strong>). ¿<strong>Cuándo o cómo estimás coordinarlo</strong>?`
-            );
-            setInputControl(
-                "Ej. Hoy a la tarde / El jueves me organizo",
-                "text",
-                async (val) => {
-                    if (val.length < 2) return false;
-                    state.detalle10k = val;
-                    addUserMessage(val);
-                    setMeter(87);
-                    await botSay(
-                        `Perfecto, lo dejamos asentado en tu ficha (<span class="hl-cyan">${escapeHtml(val)}</span>) para coordinar sin apuros.`
-                    );
-                    askCuandoDevolver();
-                    return true;
-                },
-                "Indica cuándo o cómo estimás coordinarlo."
-            );
-        }
-
-        async function askCuandoDevolver() {
-            await botSay(`Perfecto, ¿<strong>la devolución de los $20.000 (luego de recibir los $10.000) cuándo la harías</strong>?`);
-
-            setChoiceControl([
-                {
-                    html: `<i class="fa-solid fa-bolt"></i> Hoy, para hacerme cliente y tramitar el más grande luego`,
-                    onClick: () => {
+                        state.semaforoColor = "VERDE";
+                        state.semaforoEtiqueta = "VERDE · Tiene los $10.000 y tramita hoy";
+                        state.disponibilidad10k = "Tiene los $10.000 y opera hoy";
+                        state.detalle10k = "Sin pago previo; se envían $10.000 y devuelve $20.000 hoy";
                         state.devolucionTipo = "Hoy";
-                        state.diaSemana = "Hoy mismo (para tramitar el monto mayor y cerrar hoy)";
-                        addUserMessage("Hoy, para hacerme cliente y tramitar el más grande luego del préstamo pequeño.");
-                        setMeter(94);
+                        state.diaSemana = "Hoy mismo (cierre en el día)";
+                        addUserMessage("Sí, tengo los $10.000 y tramitamos hoy");
+                        setMeter(88);
+                        await botSay(
+                            `Excelente, clasificación <span class="hl-green">VERDE</span>: <span class="hl-green">sin pago previo</span>, te enviamos los <span class="hl-cyan">$10.000</span>, devolvés <span class="hl-gold">$20.000</span> y avanzamos con <span class="hl-cyan">${escapeHtml(state.monto)}</span> hoy mismo.`
+                        );
                         askAlias();
                     }
                 },
                 {
-                    html: `<i class="fa-regular fa-calendar-days"></i> En la semana`,
+                    html: `<i class="fa-solid fa-calendar-day" style="color:#fbbf24;"></i> Agendo un día para tener los $20.000`,
                     alt: true,
                     onClick: () => {
-                        state.devolucionTipo = "En la semana";
-                        addUserMessage("En la semana");
-                        askDiaEscrito();
+                        state.semaforoColor = "AMARILLO";
+                        state.semaforoEtiqueta = "AMARILLO · Agenda día en que tendrá los $20.000";
+                        state.disponibilidad10k = "Agenda día específico para los $20.000";
+                        state.devolucionTipo = "En la semana (agendado)";
+                        addUserMessage("Agendo un día en la semana para tener los $20.000");
+                        setMeter(85);
+                        askAgendaAmarillo();
+                    }
+                },
+                {
+                    html: `<i class="fa-solid fa-circle-xmark" style="color:#f87171;"></i> No tengo los $10.000`,
+                    alt: true,
+                    onClick: async () => {
+                        state.semaforoColor = "ROJO";
+                        state.semaforoEtiqueta = "ROJO · Cliente que no tiene los $10.000";
+                        state.disponibilidad10k = "No cuenta con los $10.000";
+                        state.detalle10k = "Sin disponibilidad de los $10.000 al momento";
+                        state.devolucionTipo = "Pendiente";
+                        state.diaSemana = "Sin fecha confirmada";
+                        addUserMessage("No tengo los $10.000");
+                        setMeter(88);
+                        await botSay(
+                            `Entendido, lo registramos como <span style="color:#f87171;font-weight:700;">ROJO</span> (no cuenta con los $10.000 hoy). Recordá que <strong>no se paga nada por adelantado</strong>: cuando cuentes con los $10.000 podrás retomar el alta.`
+                        );
+                        askAlias();
                     }
                 }
             ]);
         }
 
-        async function askDiaEscrito() {
-            await botSay(`Entendido. Por favor, detallá <strong>qué día de la semana</strong> harías la devolución (escrito).`);
+        async function askAgendaAmarillo() {
+            await botSay(
+                `Perfecto, lo marcamos como <span class="hl-gold">AMARILLO</span> para contactarte ese día. ¿<strong>Qué día de la semana vas a tener los $20.000</strong> para realizar la devolución?`
+            );
             setInputControl(
-                "Ej. El jueves por la tarde",
+                "Ej. El jueves / El viernes por la tarde",
                 "text",
-                (val) => {
+                async (val) => {
                     if (val.length < 2) return false;
+                    state.detalle10k = `Tendrá los $20.000 el día: ${val}`;
                     state.diaSemana = val;
-                    addUserMessage(`Día de devolución: ${val}`);
-                    setMeter(94);
+                    addUserMessage(`Día en que tendré los $20.000: ${val}`);
+                    setMeter(88);
+                    await botSay(
+                        `Anotado: te contactamos el <span class="hl-gold">${escapeHtml(val)}</span> para coordinar el circuito ($10.000 enviados → devolución de $20.000).`
+                    );
                     askAlias();
                     return true;
                 },
-                "Escribe el día de la semana en que realizarías la devolución."
+                "Indica qué día de la semana tendrás los $20.000."
             );
         }
 
@@ -1513,41 +1661,81 @@
                     if (val.length < 3) return false;
                     state.alias = val;
                     addUserMessage(`ALIAS: ${val}`);
-                    setMeter(100);
-                    showFinalSummary();
+                    setMeter(95);
+                    askCalificacionAtencion();
                     return true;
                 },
                 "Ingresa un ALIAS válido que esté a tu nombre."
             );
         }
 
+        async function askCalificacionAtencion() {
+            await botSay(
+                `Perfecto, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>.<br><br>¡Me ayudarías por favor a <strong>calificar nuestra atención</strong>, así podemos mejorar y demás?`
+            );
+
+            setChoiceControl([
+                {
+                    html: `<i class="fa-solid fa-star" style="color:#fbbf24;"></i> Excelente (5/5)`,
+                    onClick: () => finalizarConCalificacion("Excelente (5/5)")
+                },
+                {
+                    html: `<i class="fa-solid fa-thumbs-up" style="color:#34d399;"></i> Buena atención (4/5)`,
+                    alt: true,
+                    onClick: () => finalizarConCalificacion("Buena atención (4/5)")
+                },
+                {
+                    html: `<i class="fa-solid fa-comment" style="color:#38bdf8;"></i> Regular / A mejorar (3/5)`,
+                    alt: true,
+                    onClick: () => finalizarConCalificacion("Regular / A mejorar (3/5)")
+                }
+            ]);
+        }
+
+        async function finalizarConCalificacion(calif) {
+            state.calificacionAtencion = calif;
+            addUserMessage(`Calificación: ${calif}`);
+            setMeter(100);
+            await showFinalSummary();
+        }
+
         async function showFinalSummary() {
             await botSay(
-                `Listo, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>. Tu ficha quedó completa y lista para pasar con un asesor habilitado de nuestra mesa.`,
-                "complete"
+                `¡Muchas gracias por tu tiempo y calificación, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>! Tu ficha ejecutiva quedó lista para enviar al operador habilitado por WhatsApp.`,
+                "complete",
+                true
             );
+
+            const colorClass = state.semaforoColor.toLowerCase();
 
             const sheet = document.createElement("div");
             sheet.className = "summary-sheet";
             sheet.innerHTML = `
                 <div class="summary-sheet-title">
-                    <span><i class="fa-solid fa-clipboard-check"></i> Ficha de Gestión Lista</span>
+                    <span><i class="fa-solid fa-clipboard-check"></i> Ficha Ejecutiva de Gestión</span>
                     <span style="color:#34d399;">12 OPERADORES ACTIVOS</span>
+                </div>
+                <div class="semaforo-banner ${colorClass}">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="s-dot"></span>
+                        <span>CLASIFICACIÓN DE MESA: <strong>${escapeHtml(state.semaforoEtiqueta)}</strong></span>
+                    </div>
                 </div>
                 <div class="s-row"><span>Asesor en sesión</span><strong>${escapeHtml(operadorActual.nombre)}</strong></div>
                 <div class="s-row"><span>Monto buscado</span><strong>${escapeHtml(state.monto)}</strong></div>
                 <div class="s-row"><span>Nombre y Apellido</span><strong>${escapeHtml(state.nombre)}</strong></div>
                 <div class="s-row"><span>Edad</span><strong>${escapeHtml(state.edad)}</strong></div>
                 <div class="s-row"><span>Trabajo actual</span><strong>${escapeHtml(state.trabajo)}</strong></div>
+                <div class="s-row"><span>Ingreso mensual aprox.</span><strong>${escapeHtml(state.ingresoMensual)}</strong></div>
                 <div class="s-row"><span>Punto de confianza</span><strong>${escapeHtml(state.dudaConfianza)}</strong></div>
                 <div class="s-row"><span>Plan de referencia</span><strong>${escapeHtml(state.monto)} · hasta 8 cuotas · 62% (con procedimiento)</strong></div>
-                <div class="s-row"><span>Mecánica $10.000 → $20.000</span><strong>Sin pago previo: se envían $10.000 y se devuelven $20.000 luego</strong></div>
-                <div class="s-row"><span>Coordinación</span><strong>${escapeHtml(state.disponibilidad10k)} (${escapeHtml(state.detalle10k)})</strong></div>
-                <div class="s-row"><span>Devolución</span><strong>${escapeHtml(state.devolucionTipo)} (${escapeHtml(state.diaSemana)})</strong></div>
+                <div class="s-row"><span>Mecánica $10.000 → $20.000</span><strong>Sin pago previo: se envían $10.000 y devuelve $20.000 luego</strong></div>
+                <div class="s-row"><span>Coordinación / Agenda</span><strong>${escapeHtml(state.detalle10k)} (${escapeHtml(state.diaSemana)})</strong></div>
                 <div class="s-row"><span>ALIAS a su nombre</span><strong style="color:var(--cyan);">${escapeHtml(state.alias)}</strong></div>
+                <div class="s-row"><span>Calificación de atención</span><strong style="color:#fcd34d;">${escapeHtml(state.calificacionAtencion)}</strong></div>
             `;
             chatBody.appendChild(sheet);
-            scrollDown();
+            revealElementSmart(sheet, true);
 
             chatControls.innerHTML = `
                 <button class="btn-wa-final" id="btnSendWa" type="button">
@@ -1563,38 +1751,36 @@
             document.getElementById("btnRestart").addEventListener("click", () => startChat(true));
         }
 
+        // Planilla estructurada por bloques limpios para lectura rápida en WhatsApp
         function sendFichaWhatsApp() {
             const ficha = [
-                "🏦 *FICHA DE GESTIÓN ONLINE — CRÉDITOS DIRECTOS* 🏦",
-                "========================================",
-                "🟢 *ESTADO DE MESA:* *12 OPERADORES ACTIVOS* HABILITADOS",
-                `👤 *Asesor en sesión:* *${operadorActual.nombre}* (${operadorActual.rol})`,
-                "⚖️ *RESPALDO:* Operación 100% Legal · +3,800 Clientes Satisfechos",
-                "----------------------------------------",
-                "📌 *DATOS DEL SOLICITANTE*",
-                `• *Monto buscado:* *${state.monto}*`,
-                `• *Nombre y Apellido:* *${state.nombre}*`,
-                `• *Edad:* *${state.edad}*`,
-                `• *De qué trabaja actualmente:* *${state.trabajo}*`,
-                "----------------------------------------",
-                "🛡️ *CONFIANZA Y VALIDACIÓN*",
-                `• *Aspecto clave para confianza:* *${state.dudaConfianza}*`,
-                "• *Condición $10.000:* *No paga nada antes; se le envían $10.000 y realiza la devolución de $20.000 luego*",
-                `• *Estado / Coordinación:* *${state.disponibilidad10k}*`,
-                `• *Detalle:* *${state.detalle10k}*`,
-                "----------------------------------------",
-                "📊 *METODOLOGÍA Y CONDICIONES*",
-                `• *Línea consultada:* *${state.monto}* (hasta en *8 cuotas* al *62%*, *con cierto procedimiento*)`,
-                `• *Interés en solicitar:* *${state.quiereSolicitar}*`,
-                `• *Alta para figurar en Área de Clientes:* *${state.quiereHacerseCliente}*`,
-                "• *Préstamo inicial de habilitación:* *$10.000* enviados → Devolución *$20.000* posterior (posible todo en el mismo día)",
-                `• *Cuándo realiza la devolución:* *${state.devolucionTipo}*`,
-                `• *Detalle / Día de devolución:* *${state.diaSemana}*`,
-                "----------------------------------------",
-                "💳 *DATOS PARA TRAMITACIÓN*",
+                "📋 *PLANILLA EJECUTIVA · GESTIÓN ONLINE*",
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+                `🚦 *SEMÁFORO:* *${state.semaforoEtiqueta}*`,
+                `👤 *ASESOR:* *${operadorActual.nombre}* · _12 operadores activos_`,
+                "",
+                "🔹 *1. PERFIL DEL CLIENTE*",
+                `• *Nombre:* ${state.nombre}`,
+                `• *Edad:* ${state.edad}`,
+                `• *Trabajo:* ${state.trabajo}`,
+                `• *Ingreso mensual aprox.:* *${state.ingresoMensual}*`,
+                "",
+                "🔹 *2. OPERACIÓN Y CONDICIONES*",
+                `• *Monto solicitado:* *${state.monto}*`,
+                `• *Esquema de referencia:* Hasta *8 cuotas* al *62%* (con procedimiento)`,
+                `• *Confianza / Punto clave:* ${state.dudaConfianza}`,
+                "",
+                "🔹 *3. ALTA INICIAL ($10.000 → $20.000)*",
+                `• *Modalidad:* Sin adelanto — se envían *$10.000* y devuelve *$20.000* luego`,
+                `• *Disponibilidad:* ${state.disponibilidad10k}`,
+                `• *Fecha / Agenda:* *${state.diaSemana}*`,
+                `• *Detalle:* ${state.detalle10k}`,
+                "",
+                "🔹 *4. CIERRE Y VALIDACIÓN*",
                 `• *ALIAS (a su nombre):* *${state.alias}*`,
-                "========================================",
-                "📩 _Ficha enviada desde gestiononline.html para continuar con el operador habilitado._"
+                `• *Calificación atención:* *${state.calificacionAtencion}*`,
+                "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+                "_Derivado desde gestiononline.html · +3,800 clientes · 100% legal_"
             ];
 
             const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(ficha.join("\n"))}`;
