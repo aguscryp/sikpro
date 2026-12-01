@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión Online | Mesa de Créditos y Calificación</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-1: #010409;
+            --bg-2: #030914;
+            --bg-3: #07162e;
+            --panel: rgba(5, 16, 35, 0.86);
+            --panel-alt: rgba(9, 25, 54, 0.92);
+            --border: rgba(56, 189, 248, 0.18);
+            --border-strong: rgba(56, 189, 248, 0.45);
+            --blue: #1d4ed8;
+            --blue-bright: #3b82f6;
+            --cyan: #38bdf8;
+            --emerald: #10b981;
+            --amber: #f59e0b;
+            --text: #f1f5f9;
+            --text-soft: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        html, body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 50% 0%, #0a1f42 0%, var(--bg-2) 48%, var(--bg-1) 100%);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        #particles-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glow-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(115px);
+            opacity: 0.32;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .glow-1 {
+            width: 440px;
+            height: 440px;
+            top: -140px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e40af;
+        }
+
+        .glow-2 {
+            width: 360px;
+            height: 360px;
+            bottom: -110px;
+            right: -80px;
+            background: #0284c7;
+        }
+
+        .wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 14px;
+        }
+
+        .chat-shell {
+            width: 100%;
+            max-width: 770px;
+            background: var(--panel);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow:
+                0 30px 80px rgba(0, 0, 0, 0.78),
+                inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        /* Barra Superior del Chat */
+        .chat-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 18px 22px;
+            background: linear-gradient(90deg, rgba(6, 19, 43, 0.96), rgba(11, 31, 66, 0.92));
+            border-bottom: 1px solid var(--border);
+        }
+
+        .agent-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .agent-avatar {
+            position: relative;
+            width: 48px;
+            height: 48px;
+            min-width: 48px;
+            background: linear-gradient(145deg, rgba(37, 99, 235, 0.35), rgba(3, 9, 20, 0.95));
+            border: 1px solid var(--border-strong);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--cyan);
+            font-size: 1.25rem;
+        }
+
+        .agent-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            right: -3px;
+            width: 11px;
+            height: 11px;
+            background: var(--emerald);
+            border: 2px solid #040d1d;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.8);
+        }
+
+        .agent-title {
+            font-size: 1.02rem;
+            font-weight: 800;
+            color: #ffffff;
+            letter-spacing: -0.01em;
+        }
+
+        .agent-sub {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.79rem;
+            color: #cbd5e1;
+            margin-top: 3px;
+        }
+
+        .live-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            animation: pulseDot 1.8s infinite;
+        }
+
+        .top-plaque {
+            padding: 7px 12px;
+            border-radius: 0;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.32);
+            border-left: 3px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.7px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .meter-bar {
+            width: 100%;
+            height: 4px;
+            background: rgba(148, 163, 184, 0.12);
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 8%;
+            background: linear-gradient(90deg, var(--blue), var(--cyan), var(--emerald));
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Cuerpo del Chat */
+        .chat-body {
+            padding: 22px;
+            max-height: 62vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scroll-behavior: smooth;
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-track {
+            background: rgba(2, 7, 17, 0.4);
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.25);
+            border-radius: 999px;
+        }
+
+        .msg-row {
+            display: flex;
+            flex-direction: column;
+            animation: msgAppear 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .msg-row.bot {
+            align-items: flex-start;
+        }
+
+        .msg-row.user {
+            align-items: flex-end;
+        }
+
+        .msg-meta {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+            padding: 0 4px;
+        }
+
+        .bubble {
+            max-width: 88%;
+            padding: 14px 17px;
+            border-radius: 16px;
+            font-size: 0.92rem;
+            line-height: 1.62;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+        }
+
+        .msg-row.bot .bubble {
+            background: linear-gradient(145deg, rgba(11, 29, 61, 0.92), rgba(4, 13, 29, 0.95));
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            border-top-left-radius: 4px;
+            color: #e2e8f0;
+        }
+
+        .msg-row.user .bubble {
+            background: linear-gradient(135deg, #1d4ed8, #0369a1);
+            border: 1px solid rgba(125, 211, 252, 0.35);
+            border-top-right-radius: 4px;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .bubble strong {
+            color: #ffffff;
+        }
+
+        .bubble .hl-cyan {
+            color: var(--cyan);
+            font-weight: 700;
+        }
+
+        .bubble .hl-gold {
+            color: #fcd34d;
+            font-weight: 700;
+        }
+
+        /* Indicador "escribiendo..." */
+        .typing-bubble {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 16px;
+            border-radius: 14px;
+            border-top-left-radius: 4px;
+            background: rgba(7, 20, 44, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            color: var(--text-soft);
+            font-size: 0.83rem;
+            font-style: italic;
+        }
+
+        .typing-dots {
+            display: inline-flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--cyan);
+            animation: bounceDot 1.1s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+
+        /* Tarjetas de Confianza / Testimonios / Tips / Explicación de Monto Pequeño */
+        .insight-card {
+            width: 100%;
+            max-width: 93%;
+            background: linear-gradient(150deg, rgba(8, 24, 52, 0.92), rgba(3, 9, 20, 0.96));
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            border-left: 4px solid var(--cyan);
+            border-radius: 14px;
+            padding: 15px 18px;
+            box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+            animation: msgAppear 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .insight-card.tip-variant {
+            border-left-color: var(--emerald);
+        }
+
+        .insight-card.proof-variant {
+            border-left-color: var(--gold);
+        }
+
+        .insight-card.why-variant {
+            border-left-color: #38bdf8;
+            background: linear-gradient(150deg, rgba(11, 34, 71, 0.95), rgba(3, 10, 22, 0.98));
+        }
+
+        .insight-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: var(--cyan);
+        }
+
+        .insight-card.tip-variant .insight-header {
+            color: #34d399;
+        }
+
+        .insight-card.proof-variant .insight-header {
+            color: #fbbf24;
+        }
+
+        .insight-card p {
+            font-size: 0.87rem;
+            color: #cbd5e1;
+            line-height: 1.58;
+        }
+
+        .insight-card strong {
+            color: #ffffff;
+        }
+
+        .testimonial-quote {
+            margin-top: 9px;
+            padding-top: 9px;
+            border-top: 1px solid rgba(148, 163, 184, 0.12);
+            font-size: 0.83rem;
+            color: #e2e8f0;
+            font-style: italic;
+        }
+
+        .testimonial-author {
+            margin-top: 4px;
+            font-size: 0.76rem;
+            color: var(--text-soft);
+            font-weight: 600;
+        }
+
+        /* Ficha Resumen */
+        .summary-sheet {
+            width: 100%;
+            background: rgba(2, 7, 17, 0.88);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            padding: 18px;
+            animation: msgAppear 0.4s ease;
+        }
+
+        .summary-sheet-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.84rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--cyan);
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+        }
+
+        .s-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+            font-size: 0.87rem;
+        }
+
+        .s-row:last-child {
+            border-bottom: none;
+        }
+
+        .s-row span {
+            color: var(--text-soft);
+        }
+
+        .s-row strong {
+            color: #ffffff;
+            text-align: right;
+        }
+
+        /* Zona de Interacción Inferior */
+        .chat-controls {
+            padding: 16px 22px 22px;
+            background: linear-gradient(180deg, rgba(4, 12, 27, 0.75), rgba(2, 7, 16, 0.96));
+            border-top: 1px solid var(--border);
+        }
+
+        .choice-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .btn-choice {
+            flex: 1 1 215px;
+            padding: 13px 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(56, 189, 248, 0.34);
+            background: linear-gradient(145deg, rgba(15, 39, 78, 0.75), rgba(5, 16, 36, 0.92));
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.22s ease;
+        }
+
+        .btn-choice:hover {
+            border-color: var(--cyan);
+            background: linear-gradient(135deg, #1d4ed8, #0284c7);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px rgba(29, 78, 216, 0.35);
+        }
+
+        .btn-choice.alt {
+            border-color: rgba(148, 163, 184, 0.28);
+            background: rgba(15, 23, 42, 0.82);
+            color: #e2e8f0;
+        }
+
+        .btn-choice.alt:hover {
+            border-color: var(--cyan);
+            color: #ffffff;
+        }
+
+        .btn-choice.info-btn {
+            flex: 1 1 100%;
+            border-color: rgba(56, 189, 248, 0.24);
+            background: rgba(7, 22, 47, 0.72);
+            color: var(--cyan);
+            font-size: 0.84rem;
+            padding: 10px 14px;
+        }
+
+        .btn-choice.info-btn:hover {
+            background: rgba(14, 41, 84, 0.9);
+            color: #ffffff;
+        }
+
+        .input-bar {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .input-bar input {
+            flex: 1;
+            padding: 14px 16px;
+            border-radius: 12px;
+            background: rgba(1, 5, 13, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            color: #ffffff;
+            font-size: 0.94rem;
+            outline: none;
+            transition: all 0.25s ease;
+        }
+
+        .input-bar input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .input-bar input:focus {
+            border-color: var(--cyan);
+            box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.14);
+        }
+
+        .btn-send {
+            padding: 14px 20px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #1d4ed8, #0284c7);
+            color: #ffffff;
+            font-size: 0.92rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 8px 22px rgba(29, 78, 216, 0.38);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-send:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(56, 189, 248, 0.35);
+        }
+
+        .btn-wa-final {
+            width: 100%;
+            padding: 16px 20px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, #059669, #16a34a);
+            color: #ffffff;
+            font-size: 0.98rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 10px 28px rgba(16, 185, 129, 0.36);
+            transition: transform 0.22s ease, box-shadow 0.22s ease;
+        }
+
+        .btn-wa-final:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 34px rgba(16, 185, 129, 0.5);
+        }
+
+        .err-hint {
+            margin-top: 9px;
+            font-size: 0.82rem;
+            color: #fca5a5;
+            display: none;
+        }
+
+        .err-hint.show {
+            display: block;
+        }
+
+        .restart-link {
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .restart-link button {
+            background: none;
+            border: none;
+            color: var(--text-soft);
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        .restart-link button:hover {
+            color: var(--cyan);
+        }
+
+        @keyframes msgAppear {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseDot {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.65; }
+        }
+
+        @keyframes bounceDot {
+            0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+            40% { transform: translateY(-4px); opacity: 1; }
+        }
+
+        @media (max-width: 600px) {
+            .chat-topbar { flex-direction: column; align-items: flex-start; }
+            .top-plaque { width: 100%; text-align: center; }
+            .bubble { max-width: 95%; }
+            .input-bar { flex-direction: column; align-items: stretch; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particles-canvas"></canvas>
+    <div class="glow-orb glow-1"></div>
+    <div class="glow-orb glow-2"></div>
+
+    <div class="wrapper">
+        <div class="chat-shell">
+            <div class="chat-topbar">
+                <div class="agent-info">
+                    <div class="agent-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div>
+                        <div class="agent-title" id="topbarAgentName">Mesa de Créditos Online · Asesor en Línea</div>
+                        <div class="agent-sub">
+                            <span class="live-dot"></span>
+                            <span><strong>12 operadores activos</strong> habilitados ahora</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="top-plaque">
+                    +3,800 CLIENTES · 100% LEGAL
+                </div>
+            </div>
+
+            <div class="meter-bar">
+                <div class="meter-fill" id="meterFill"></div>
+            </div>
+
+            <div class="chat-body" id="chatBody"></div>
+
+            <div class="chat-controls" id="chatControls"></div>
+        </div>
+    </div>
+
+    <script>
+        const WA_PHONE = "5491125757562";
+        const CLIENT_PORTAL_URL = "gestionreportes.html";
+
+        // Lista de operadores: arranca en Nahuel en la primera sesión y rota en cada sesión siguiente
+        const OPERADORES = [
+            { nombre: "Nahuel", rol: "Asesor Senior de Calificación" },
+            { nombre: "Martín", rol: "Ejecutivo de Cuentas y Créditos" },
+            { nombre: "Camila", rol: "Especialista en Alta de Clientes" },
+            { nombre: "Lucas", rol: "Coordinador de Operaciones" },
+            { nombre: "Valentina", rol: "Asesora de Líneas Comerciales" },
+            { nombre: "Franco", rol: "Ejecutivo de Mesa Online" }
+        ];
+
+        function pickSessionOperator() {
+            const key = "mesa_operador_idx_v1";
+            const raw = sessionStorage.getItem(key);
+            let idx = 0;
+            if (raw !== null) {
+                idx = (parseInt(raw, 10) + 1) % OPERADORES.length;
+            }
+            sessionStorage.setItem(key, String(idx));
+            return OPERADORES[idx];
+        }
+
+        let operadorActual = pickSessionOperator();
+
+        function updateOperatorHeader() {
+            document.getElementById("topbarAgentName").textContent =
+                `${operadorActual.nombre} · ${operadorActual.rol}`;
+        }
+
+        // --- PARTÍCULAS ---
+        const canvas = document.getElementById("particles-canvas");
+        const ctx = canvas.getContext("2d");
+        let pts = [];
+        const ptr = { x: null, y: null, r: 125 };
+
+        function sizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            pts = [];
+            const n = Math.min(80, Math.floor((canvas.width * canvas.height) / 18500));
+            for (let i = 0; i < n; i++) {
+                pts.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.42,
+                    vy: (Math.random() - 0.5) * 0.42,
+                    rad: Math.random() * 1.7 + 0.7,
+                    a: Math.random() * 0.5 + 0.18
+                });
+            }
+        }
+
+        window.addEventListener("mousemove", (e) => { ptr.x = e.x; ptr.y = e.y; });
+        window.addEventListener("mouseleave", () => { ptr.x = null; ptr.y = null; });
+
+        function loopParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < pts.length; i++) {
+                const p = pts[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+                if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+                if (ptr.x !== null && ptr.y !== null) {
+                    const dx = p.x - ptr.x;
+                    const dy = p.y - ptr.y;
+                    const d = Math.hypot(dx, dy);
+                    if (d < ptr.r && d > 0) {
+                        const f = (ptr.r - d) / ptr.r;
+                        p.x += (dx / d) * f * 1.3;
+                        p.y += (dy / d) * f * 1.3;
+                    }
+                }
+
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.rad, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(56, 189, 248, ${p.a})`;
+                ctx.fill();
+
+                for (let j = i + 1; j < pts.length; j++) {
+                    const q = pts[j];
+                    const dist = Math.hypot(p.x - q.x, p.y - q.y);
+                    if (dist < 110) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - dist / 110) * 0.11})`;
+                        ctx.lineWidth = 0.8;
+                        ctx.moveTo(p.x, p.y);
+                        ctx.lineTo(q.x, q.y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(loopParticles);
+        }
+
+        window.addEventListener("resize", sizeCanvas);
+        sizeCanvas();
+        loopParticles();
+
+        // --- ESTADO DEL CHAT ---
+        const state = {
+            monto: "",
+            nombre: "",
+            edad: "",
+            trabajo: "",
+            quiereSolicitar: "",
+            quiereHacerseCliente: "",
+            devolucionTipo: "",
+            diaSemana: "",
+            alias: ""
+        };
+
+        const chatBody = document.getElementById("chatBody");
+        const chatControls = document.getElementById("chatControls");
+        const meterFill = document.getElementById("meterFill");
+        let whyCardShown = false;
+
+        function setMeter(pct) {
+            meterFill.style.width = pct + "%";
+        }
+
+        function scrollDown() {
+            requestAnimationFrame(() => {
+                chatBody.scrollTop = chatBody.scrollHeight;
+            });
+        }
+
+        function lockControls() {
+            chatControls.innerHTML = `
+                <div style="text-align:center; font-size:0.82rem; color:var(--text-soft); padding:6px 0;">
+                    <i class="fa-solid fa-circle-notch fa-spin" style="color:var(--cyan);"></i>
+                    ${escapeHtml(operadorActual.nombre)} está escribiendo...
+                </div>
+            `;
+        }
+
+        function showTyping(ms) {
+            lockControls();
+            const row = document.createElement("div");
+            row.className = "msg-row bot";
+            row.id = "typingIndicatorRow";
+            row.innerHTML = `
+                <div class="msg-meta">${escapeHtml(operadorActual.nombre)} · Mesa Online</div>
+                <div class="typing-bubble">
+                    <span>${escapeHtml(operadorActual.nombre)} está escribiendo</span>
+                    <span class="typing-dots"><span></span><span></span><span></span></span>
+                </div>
+            `;
+            chatBody.appendChild(row);
+            scrollDown();
+
+            return new Promise((resolve) => {
+                setTimeout(() => {
+                    const el = document.getElementById("typingIndicatorRow");
+                    if (el) el.remove();
+                    resolve();
+                }, ms);
+            });
+        }
+
+        function calcTypingMs(plainOrHtml) {
+            const plain = plainOrHtml.replace(/<[^>]*>/g, "");
+            return Math.min(1350, Math.max(520, plain.length * 14));
+        }
+
+        async function botSay(html) {
+            await showTyping(calcTypingMs(html));
+            const row = document.createElement("div");
+            row.className = "msg-row bot";
+            row.innerHTML = `
+                <div class="msg-meta"><i class="fa-solid fa-user-check" style="color:var(--cyan);"></i> ${escapeHtml(operadorActual.nombre)}</div>
+                <div class="bubble">${html}</div>
+            `;
+            chatBody.appendChild(row);
+            scrollDown();
+        }
+
+        function addUserMessage(text) {
+            const row = document.createElement("div");
+            row.className = "msg-row user";
+            row.innerHTML = `
+                <div class="msg-meta">Vos</div>
+                <div class="bubble">${escapeHtml(text)}</div>
+            `;
+            chatBody.appendChild(row);
+            scrollDown();
+        }
+
+        function addInsightCard(variant, badgeText, bodyHtml, quoteText, authorText) {
+            const card = document.createElement("div");
+            card.className = `insight-card ${variant}`;
+            card.innerHTML = `
+                <div class="insight-header">
+                    <span>${badgeText}</span>
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <p>${bodyHtml}</p>
+                ${quoteText ? `<div class="testimonial-quote">"${quoteText}"</div>` : ""}
+                ${authorText ? `<div class="testimonial-author">— ${authorText}</div>` : ""}
+            `;
+            chatBody.appendChild(card);
+            scrollDown();
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function formatMoney(raw) {
+            const clean = String(raw).trim();
+            if (!clean) return "$0";
+            if (clean.startsWith("$")) return clean;
+            const digits = clean.replace(/[^\d]/g, "");
+            if (!digits) return clean;
+            return "$" + Number(digits).toLocaleString("es-AR");
+        }
+
+        function setInputControl(placeholder, inputType, onSubmit, hintText) {
+            chatControls.innerHTML = `
+                <div class="input-bar">
+                    <input type="${inputType}" id="chatInput" placeholder="${placeholder}" autocomplete="off">
+                    <button class="btn-send" id="chatSendBtn">
+                        <span>Enviar</span> <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="err-hint" id="errHint">${hintText}</div>
+            `;
+            const input = document.getElementById("chatInput");
+            const btn = document.getElementById("chatSendBtn");
+            const err = document.getElementById("errHint");
+
+            function submit() {
+                const val = input.value.trim();
+                if (!onSubmit(val)) {
+                    err.classList.add("show");
+                    input.focus();
+                    return;
+                }
+                err.classList.remove("show");
+            }
+
+            btn.addEventListener("click", submit);
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") submit();
+            });
+            setTimeout(() => input.focus(), 80);
+        }
+
+        function setChoiceControl(options) {
+            chatControls.innerHTML = `<div class="choice-row"></div>`;
+            const row = chatControls.querySelector(".choice-row");
+            options.forEach((opt) => {
+                const b = document.createElement("button");
+                b.className = `btn-choice ${opt.alt ? "alt" : ""} ${opt.info ? "info-btn" : ""}`;
+                b.innerHTML = opt.html;
+                b.addEventListener("click", opt.onClick);
+                row.appendChild(b);
+            });
+            scrollDown();
+        }
+
+        // --- FLUJO DE LA CONVERSACIÓN ---
+        async function startChat(rotateOperator = false) {
+            if (rotateOperator) {
+                operadorActual = pickSessionOperator();
+            }
+            updateOperatorHeader();
+            whyCardShown = false;
+            chatBody.innerHTML = "";
+            setMeter(8);
+
+            await botSay(
+                `¡Hola! Soy <span class="hl-cyan">${escapeHtml(operadorActual.nombre)}</span>, de la mesa de <strong>Gestión Online</strong>. Operamos de manera <strong>100% legal</strong> con más de <strong>3,800 clientes satisfechos</strong> y hoy somos <strong>12 operadores activos</strong> trabajando en línea.`
+            );
+            await botSay(`¿<strong>En qué podemos ayudarte</strong>?`);
+
+            setChoiceControl([
+                {
+                    html: `<i class="fa-solid fa-hand-holding-dollar"></i> Quiero solicitar un préstamo`,
+                    onClick: () => {
+                        addUserMessage("Quiero solicitar un préstamo");
+                        setMeter(18);
+                        askMonto();
+                    }
+                },
+                {
+                    html: `<i class="fa-solid fa-id-badge"></i> Ya soy cliente`,
+                    alt: true,
+                    onClick: () => {
+                        addUserMessage("Ya soy cliente");
+                        handleExistingClientRedirect();
+                    }
+                }
+            ]);
+        }
+
+        async function handleExistingClientRedirect() {
+            await botSay(
+                `Perfecto, al figurar como cliente te vamos a redirigir a <span class="hl-cyan">gestionreportes.html</span> para gestionar tu reporte y consulta de cuenta.`
+            );
+            chatControls.innerHTML = `
+                <div style="text-align:center; font-size:0.86rem; color:var(--cyan); font-weight:700; padding:8px 0;">
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i> Redirigiendo a gestionreportes.html...
+                </div>
+            `;
+            setTimeout(() => {
+                window.location.href = CLIENT_PORTAL_URL;
+            }, 1500);
+        }
+
+        async function askMonto() {
+            await botSay(`Buenísimo, lo tramitamos acá mismo. ¿<strong>Cuánto monto buscabas</strong>?`);
+            setInputControl(
+                "Ej. 200000 o $350.000",
+                "text",
+                (val) => {
+                    if (!val) return false;
+                    state.monto = formatMoney(val);
+                    addUserMessage(state.monto);
+                    setMeter(30);
+                    askNombre();
+                    return true;
+                },
+                "Por favor, ingresa el monto que estás buscando."
+            );
+        }
+
+        async function askNombre() {
+            await botSay(`Anotado. ¿Me indicás tu <strong>Nombre y Apellido</strong> completo?`);
+            setInputControl(
+                "Ej. Mariana Sosa",
+                "text",
+                (val) => {
+                    if (val.length < 3) return false;
+                    state.nombre = val;
+                    addUserMessage(state.nombre);
+                    setMeter(42);
+                    addInsightCard(
+                        "proof-variant",
+                        "Respaldo y Trayectoria · +3,800 Clientes",
+                        `Trabajamos con reglas claras desde el primer contacto y seguimiento personalizado con nuestros <strong>12 operadores activos</strong>.`,
+                        `Me atendieron con mucha seriedad, entendí bien los pasos desde el inicio y hoy opero con total tranquilidad.`,
+                        `Rodrigo P. · Cliente verificado`
+                    );
+                    askEdad();
+                    return true;
+                },
+                "Escribe tu nombre y apellido completos."
+            );
+        }
+
+        async function askEdad() {
+            await botSay(`Gracias, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>. ¿Cuál es tu <strong>Edad</strong>?`);
+            setInputControl(
+                "Ej. 30",
+                "number",
+                (val) => {
+                    const ageNum = parseInt(val, 10);
+                    if (Number.isNaN(ageNum) || ageNum < 18 || ageNum > 99) return false;
+                    state.edad = `${ageNum} años`;
+                    addUserMessage(state.edad);
+                    setMeter(54);
+                    askTrabajo();
+                    return true;
+                },
+                "Ingresa una edad válida (mayor de 18 años)."
+            );
+        }
+
+        async function askTrabajo() {
+            await botSay(`Perfecto. ¿<strong>De qué trabajás actualmente</strong>?`);
+            setInputControl(
+                "Ej. Comercio, Empleado, Oficio, Profesional independiente...",
+                "text",
+                (val) => {
+                    if (val.length < 2) return false;
+                    state.trabajo = val;
+                    addUserMessage(state.trabajo);
+                    setMeter(65);
+                    addInsightCard(
+                        "tip-variant",
+                        "Tip Operativo de la Mesa",
+                        `Tener el <strong>ALIAS a tu nombre</strong> y definir el momento de devolución del préstamo inicial permite que un asesor tome tu ficha sin demoras.`,
+                        null,
+                        null
+                    );
+                    askOfertaInicial();
+                    return true;
+                },
+                "Indica a qué te dedicás actualmente."
+            );
+        }
+
+        async function askOfertaInicial() {
+            await botSay(
+                `Bien, te comento la metodología de trabajo: nosotros podemos habilitar un préstamo a nombre de <strong>${escapeHtml(state.nombre)}</strong>, del monto de <span class="hl-cyan">${escapeHtml(state.monto)}</span>, que se puede devolver <strong>hasta en 8 cuotas</strong> y al <span class="hl-gold">62%</span>.<br><br>¿<strong>Te gustaría solicitarlo</strong>?`
+            );
+
+            setChoiceControl([
+                {
+                    html: `<i class="fa-solid fa-check"></i> Sí, me gustaría solicitarlo`,
+                    onClick: () => {
+                        state.quiereSolicitar = "Sí, desea solicitarlo";
+                        addUserMessage("Sí, me gustaría solicitarlo");
+                        setMeter(76);
+                        askPasoCliente();
+                    }
+                },
+                {
+                    html: `<i class="fa-solid fa-arrow-right"></i> Sí, avanzar con la propuesta`,
+                    alt: true,
+                    onClick: () => {
+                        state.quiereSolicitar = "Sí, avanza con la propuesta";
+                        addUserMessage("Sí, avanzar con la propuesta");
+                        setMeter(76);
+                        askPasoCliente();
+                    }
+                }
+            ]);
+        }
+
+        function renderWhySmallLoanCard() {
+            if (whyCardShown) return;
+            whyCardShown = true;
+            addInsightCard(
+                "why-variant",
+                "¿Por Qué Se Pide un Monto Pequeño Inicial ($10.000 → $20.000)?",
+                `Porque el sistema exige una operación de ingreso para que <strong>figures formalmente como cliente dentro del Área de Clientes</strong>. Al no tener historial previo con nosotros, ese paso te registra y habilita en el padrón de clientes para luego tramitar montos mayores como <strong>${escapeHtml(state.monto)}</strong>.`,
+                `Una vez que figurás como cliente en el sistema, el circuito queda habilitado para avanzar con el monto grande.`,
+                `${operadorActual.nombre} · ${operadorActual.rol}`
+            );
+        }
+
+        async function askPasoCliente() {
+            await botSay(
+                `Perfecto, te comentamos la metodología de trabajo nuestra: al no figurar como cliente, podemos habilitarte un préstamo pequeño de <span class="hl-cyan">$10,000</span> a devolver <span class="hl-cyan">$20,000</span>; luego de eso, podés solicitar el monto más grande.<br><br>Este préstamo lo podés devolver <strong>en el día o en la semana</strong>. Lo ideal sería que devuelvas <strong>en el día</strong> así tramitamos el monto más grande de <span class="hl-gold">${escapeHtml(state.monto)}</span> y cerramos <strong>HOY</strong> la operación.<br><br>¿<strong>Querés hacerte cliente</strong>?`
+            );
+
+            renderWhySmallLoanCard();
+
+            setChoiceControl([
+                {
+                    html: `<i class="fa-solid fa-user-plus"></i> Sí, quiero hacerme cliente`,
+                    onClick: () => {
+                        state.quiereHacerseCliente = "Sí, quiere hacerse cliente";
+                        addUserMessage("Sí, quiero hacerme cliente");
+                        setMeter(86);
+                        askCuandoDevolver();
+                    }
+                },
+                {
+                    html: `<i class="fa-solid fa-circle-question"></i> ¿Por qué tengo que sacar sí o sí un monto pequeño?`,
+                    alt: true,
+                    onClick: async () => {
+                        addUserMessage("¿Por qué tengo que sacar sí o sí un monto pequeño?");
+                        await botSay(
+                            `Se pide sí o sí porque es el mecanismo de alta para que <strong>figures como cliente en el Área de Clientes</strong>. Sin ese registro previo en nuestra base, no se puede habilitar la línea mayor de <span class="hl-cyan">${escapeHtml(state.monto)}</span>. ¿<strong>Querés hacerte cliente</strong> para avanzar?`
+                        );
+                    }
+                }
+            ]);
+        }
+
+        async function askCuandoDevolver() {
+            await botSay(`Perfecto, ¿<strong>la devolución cuándo la harías</strong>?`);
+
+            setChoiceControl([
+                {
+                    html: `<i class="fa-solid fa-bolt"></i> Hoy, para hacerme cliente y tramitar el más grande luego`,
+                    onClick: () => {
+                        state.devolucionTipo = "Hoy";
+                        state.diaSemana = "Hoy mismo (para tramitar el monto mayor y cerrar hoy)";
+                        addUserMessage("Hoy, para hacerme cliente y tramitar el más grande luego del préstamo pequeño.");
+                        setMeter(93);
+                        askAlias();
+                    }
+                },
+                {
+                    html: `<i class="fa-regular fa-calendar-days"></i> En la semana`,
+                    alt: true,
+                    onClick: () => {
+                        state.devolucionTipo = "En la semana";
+                        addUserMessage("En la semana");
+                        askDiaEscrito();
+                    }
+                }
+            ]);
+        }
+
+        async function askDiaEscrito() {
+            await botSay(`Entendido. Por favor, detallá <strong>qué día de la semana</strong> harías la devolución (escrito).`);
+            setInputControl(
+                "Ej. El miércoles por la tarde",
+                "text",
+                (val) => {
+                    if (val.length < 2) return false;
+                    state.diaSemana = val;
+                    addUserMessage(`Día de devolución: ${val}`);
+                    setMeter(93);
+                    askAlias();
+                    return true;
+                },
+                "Escribe el día de la semana en que realizarías la devolución."
+            );
+        }
+
+        async function askAlias() {
+            await botSay(
+                `Perfecto, escribí un <strong>ALIAS</strong> que esté a tu nombre así un asesor puede comenzar a tramitar tu gestión.<br><br><strong>ALIAS:</strong>`
+            );
+
+            setInputControl(
+                "Escribe tu ALIAS a tu nombre",
+                "text",
+                (val) => {
+                    if (val.length < 3) return false;
+                    state.alias = val;
+                    addUserMessage(`ALIAS: ${val}`);
+                    setMeter(100);
+                    showFinalSummary();
+                    return true;
+                },
+                "Ingresa un ALIAS válido que esté a tu nombre."
+            );
+        }
+
+        async function showFinalSummary() {
+            await botSay(
+                `Listo, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>. Ya dejé tu ficha armada con toda la información para que la tome un asesor de nuestra mesa.`
+            );
+
+            const sheet = document.createElement("div");
+            sheet.className = "summary-sheet";
+            sheet.innerHTML = `
+                <div class="summary-sheet-title">
+                    <span><i class="fa-solid fa-clipboard-check"></i> Ficha de Gestión Lista</span>
+                    <span style="color:#34d399;">12 OPERADORES ACTIVOS</span>
+                </div>
+                <div class="s-row"><span>Asesor asignado en sesión</span><strong>${escapeHtml(operadorActual.nombre)}</strong></div>
+                <div class="s-row"><span>Monto buscado</span><strong>${escapeHtml(state.monto)}</strong></div>
+                <div class="s-row"><span>Nombre y Apellido</span><strong>${escapeHtml(state.nombre)}</strong></div>
+                <div class="s-row"><span>Edad</span><strong>${escapeHtml(state.edad)}</strong></div>
+                <div class="s-row"><span>Trabajo actual</span><strong>${escapeHtml(state.trabajo)}</strong></div>
+                <div class="s-row"><span>Plan de referencia</span><strong>Hasta 8 cuotas · 62%</strong></div>
+                <div class="s-row"><span>Paso de alta (Área de Clientes)</span><strong>$10,000 → Devolver $20,000</strong></div>
+                <div class="s-row"><span>Devolución del préstamo pequeño</span><strong>${escapeHtml(state.devolucionTipo)} (${escapeHtml(state.diaSemana)})</strong></div>
+                <div class="s-row"><span>ALIAS a su nombre</span><strong style="color:var(--cyan);">${escapeHtml(state.alias)}</strong></div>
+            `;
+            chatBody.appendChild(sheet);
+            scrollDown();
+
+            chatControls.innerHTML = `
+                <button class="btn-wa-final" id="btnSendWa">
+                    <i class="fa-brands fa-whatsapp" style="font-size:1.35rem;"></i>
+                    Continuar esta GESTIÓN con el operador de Créditos Online habilitado actualmente (hay 12 operadores activos)
+                </button>
+                <div class="restart-link">
+                    <button type="button" id="btnRestart">Iniciar nueva sesión (cambia operador)</button>
+                </div>
+            `;
+
+            document.getElementById("btnSendWa").addEventListener("click", sendFichaWhatsApp);
+            document.getElementById("btnRestart").addEventListener("click", () => startChat(true));
+        }
+
+        function sendFichaWhatsApp() {
+            const ficha = [
+                "🏦 *FICHA DE GESTIÓN ONLINE — CRÉDITOS DIRECTOS* 🏦",
+                "========================================",
+                "🟢 *ESTADO DE MESA:* *12 OPERADORES ACTIVOS* HABILITADOS",
+                `👤 *Asesor en sesión:* *${operadorActual.nombre}* (${operadorActual.rol})`,
+                "⚖️ *RESPALDO:* Operación 100% Legal · +3,800 Clientes Satisfechos",
+                "----------------------------------------",
+                "📌 *DATOS DEL SOLICITANTE*",
+                `• *Monto buscado:* *${state.monto}*`,
+                `• *Nombre y Apellido:* *${state.nombre}*`,
+                `• *Edad:* *${state.edad}*`,
+                `• *De qué trabaja actualmente:* *${state.trabajo}*`,
+                "----------------------------------------",
+                "📊 *METODOLOGÍA Y CONDICIONES*",
+                `• *Línea consultada:* *${state.monto}* (hasta en *8 cuotas* al *62%*)`,
+                `• *Interés en solicitar:* *${state.quiereSolicitar}*`,
+                `• *Alta para figurar en Área de Clientes:* *${state.quiereHacerseCliente}*`,
+                "• *Préstamo inicial de habilitación:* *$10,000* → A devolver *$20,000*",
+                `• *Cuándo realiza la devolución:* *${state.devolucionTipo}*`,
+                `• *Detalle / Día de devolución:* *${state.diaSemana}*`,
+                "----------------------------------------",
+                "💳 *DATOS PARA TRAMITACIÓN*",
+                `• *ALIAS (a su nombre):* *${state.alias}*`,
+                "========================================",
+                "📩 _Ficha enviada desde gestiononline.html para continuar con el operador habilitado._"
+            ];
+
+            const url = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent(ficha.join("\n"))}`;
+            window.open(url, "_blank", "noopener,noreferrer");
+        }
+
+        startChat(false);
+    </script>
+</body>
+</html>
