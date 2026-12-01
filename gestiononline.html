@@ -116,8 +116,8 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
-            padding: 16px 20px;
+            gap: 12px;
+            padding: 15px 20px;
             background: linear-gradient(90deg, rgba(6, 19, 43, 0.96), rgba(11, 31, 66, 0.92));
             border-bottom: 1px solid var(--border);
         }
@@ -185,8 +185,14 @@
             animation: pulseDot 1.8s infinite;
         }
 
-        .top-plaque {
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
             flex-shrink: 0;
+        }
+
+        .top-plaque {
             padding: 7px 12px;
             border-radius: 0;
             background: rgba(56, 189, 248, 0.08);
@@ -198,6 +204,32 @@
             letter-spacing: 0.7px;
             text-transform: uppercase;
             white-space: nowrap;
+        }
+
+        .sound-toggle {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            background: rgba(15, 23, 42, 0.82);
+            color: var(--cyan);
+            font-size: 0.86rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+
+        .sound-toggle:hover {
+            border-color: var(--cyan);
+            background: rgba(29, 78, 216, 0.35);
+            color: #ffffff;
+        }
+
+        .sound-toggle.muted {
+            color: var(--text-soft);
+            border-color: rgba(148, 163, 184, 0.22);
         }
 
         .meter-bar {
@@ -264,11 +296,11 @@
         }
 
         .bubble {
-            max-width: 88%;
-            padding: 13px 16px;
+            max-width: 90%;
+            padding: 14px 17px;
             border-radius: 16px;
             font-size: 0.92rem;
-            line-height: 1.6;
+            line-height: 1.62;
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
             overflow-wrap: break-word;
             word-break: break-word;
@@ -308,6 +340,22 @@
             font-weight: 700;
         }
 
+        .ojo-box {
+            margin-top: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            border-left: 3px solid var(--gold);
+            color: #fef3c7;
+            font-size: 0.89rem;
+            line-height: 1.55;
+        }
+
+        .ojo-box strong {
+            color: #fcd34d;
+        }
+
         /* Indicador "escribiendo..." */
         .typing-bubble {
             display: inline-flex;
@@ -342,8 +390,8 @@
         /* Tarjetas de Confianza / Testimonios / Tips / Explicación */
         .insight-card {
             width: 100%;
-            max-width: 93%;
-            background: linear-gradient(150deg, rgba(8, 24, 52, 0.92), rgba(3, 9, 20, 0.96));
+            max-width: 94%;
+            background: linear-gradient(150deg, rgba(8, 24, 52, 0.94), rgba(3, 9, 20, 0.97));
             border: 1px solid rgba(56, 189, 248, 0.28);
             border-left: 4px solid var(--cyan);
             border-radius: 14px;
@@ -363,7 +411,7 @@
 
         .insight-card.why-variant {
             border-left-color: #38bdf8;
-            background: linear-gradient(150deg, rgba(11, 34, 71, 0.95), rgba(3, 10, 22, 0.98));
+            background: linear-gradient(150deg, rgba(11, 34, 71, 0.96), rgba(3, 10, 22, 0.98));
         }
 
         .insight-header {
@@ -518,7 +566,6 @@
             align-items: center;
         }
 
-        /* 16px evita el zoom automático en navegadores móviles */
         .input-bar input {
             flex: 1;
             min-width: 0;
@@ -642,8 +689,12 @@
                 align-items: flex-start;
                 gap: 10px;
             }
-            .top-plaque {
+            .topbar-right {
                 width: 100%;
+                justify-content: space-between;
+            }
+            .top-plaque {
+                flex: 1;
                 text-align: center;
                 font-size: 0.65rem;
                 padding: 6px 10px;
@@ -678,8 +729,13 @@
                         </div>
                     </div>
                 </div>
-                <div class="top-plaque">
-                    +3,800 CLIENTES · 100% LEGAL
+                <div class="topbar-right">
+                    <div class="top-plaque">
+                        +3,800 CLIENTES · 100% LEGAL
+                    </div>
+                    <button type="button" class="sound-toggle" id="btnSoundToggle" title="Activar / silenciar sonidos del chat" aria-label="Activar o silenciar sonidos del chat">
+                        <i class="fa-solid fa-volume-high" id="soundIcon"></i>
+                    </button>
                 </div>
             </div>
 
@@ -697,7 +753,6 @@
         const WA_PHONE = "5491125757562";
         const CLIENT_PORTAL_URL = "gestionreportes.html";
 
-        // Operadores por sesión: inicia en Nahuel y rota por sesión
         const OPERADORES = [
             { nombre: "Nahuel", rol: "Asesor Senior de Calificación" },
             { nombre: "Martín", rol: "Ejecutivo de Cuentas y Créditos" },
@@ -725,7 +780,101 @@
                 `${operadorActual.nombre} · ${operadorActual.rol}`;
         }
 
-        // --- PARTÍCULAS ESTÁTICAS EN PANTALLA ---
+        // --- SONIDOS Y EFECTOS DE CHAT (WEB AUDIO API) ---
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudioCtx() {
+            if (!soundEnabled) return null;
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                if (Ctx) audioCtx = new Ctx();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function playChatSound(type) {
+            if (!soundEnabled) return;
+            const ctx = ensureAudioCtx();
+            if (!ctx) return;
+
+            const now = ctx.currentTime;
+
+            if (type === "send") {
+                // Pop suave ascendente al enviar
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(520, now);
+                osc.frequency.exponentialRampToValueAtTime(780, now + 0.085);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.065, now + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.095);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.1);
+            } else if (type === "receive") {
+                // Doble nota sutil de mensaje entrante
+                [640, 860].forEach((freq, idx) => {
+                    const t0 = now + idx * 0.065;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "triangle";
+                    osc.frequency.setValueAtTime(freq, t0);
+                    osc.frequency.exponentialRampToValueAtTime(freq * 1.06, t0 + 0.08);
+
+                    gain.gain.setValueAtTime(0.001, t0);
+                    gain.gain.linearRampToValueAtTime(0.05, t0 + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.09);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + 0.095);
+                });
+            } else if (type === "complete") {
+                // Acorde breve de ficha lista
+                [587.33, 783.99, 987.77].forEach((freq, idx) => {
+                    const t0 = now + idx * 0.08;
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(freq, t0);
+
+                    gain.gain.setValueAtTime(0.001, t0);
+                    gain.gain.linearRampToValueAtTime(0.055, t0 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0008, t0 + 0.18);
+
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(t0);
+                    osc.stop(t0 + 0.19);
+                });
+            }
+        }
+
+        const btnSoundToggle = document.getElementById("btnSoundToggle");
+        const soundIcon = document.getElementById("soundIcon");
+        btnSoundToggle.addEventListener("click", () => {
+            soundEnabled = !soundEnabled;
+            if (soundEnabled) {
+                btnSoundToggle.classList.remove("muted");
+                soundIcon.className = "fa-solid fa-volume-high";
+                ensureAudioCtx();
+                playChatSound("receive");
+            } else {
+                btnSoundToggle.classList.add("muted");
+                soundIcon.className = "fa-solid fa-volume-xmark";
+            }
+        });
+
+        // --- PARTÍCULAS ---
         const canvas = document.getElementById("particles-canvas");
         const ctx = canvas.getContext("2d");
         let pts = [];
@@ -865,15 +1014,15 @@
 
         function calcTypingMs(html) {
             const plain = html.replace(/<[^>]*>/g, "");
-            const jitter = Math.floor(Math.random() * 240);
-            return Math.min(1450, Math.max(520, plain.length * 13 + jitter));
+            const jitter = Math.floor(Math.random() * 480) + 180;
+            return Math.min(2650, Math.max(1050, plain.length * 24 + jitter));
         }
 
-        function pauseBetween(ms = 260) {
+        function pauseBetween(ms = 550) {
             return new Promise((resolve) => setTimeout(resolve, ms));
         }
 
-        async function botSay(html) {
+        async function botSay(html, soundType = "receive") {
             await showTyping(calcTypingMs(html));
             const row = document.createElement("div");
             row.className = "msg-row bot";
@@ -882,10 +1031,13 @@
                 <div class="bubble">${html}</div>
             `;
             chatBody.appendChild(row);
+            playChatSound(soundType);
             scrollDown();
         }
 
         function addUserMessage(text) {
+            ensureAudioCtx();
+            playChatSound("send");
             const row = document.createElement("div");
             row.className = "msg-row user";
             row.innerHTML = `
@@ -994,7 +1146,7 @@
             await botSay(
                 `¡Hola! Soy <span class="hl-cyan">${escapeHtml(operadorActual.nombre)}</span>, de la mesa de <strong>Gestión Online</strong>. Operamos de manera <strong>100% legal</strong> con más de <strong>3,800 clientes satisfechos</strong> y hoy tenemos <strong>12 operadores activos</strong> atendiendo.`
             );
-            await pauseBetween(220);
+            await pauseBetween(500);
             await botSay(`¿<strong>En qué podemos ayudarte</strong>?`);
 
             setChoiceControl([
@@ -1028,7 +1180,7 @@
             `;
             setTimeout(() => {
                 window.location.href = CLIENT_PORTAL_URL;
-            }, 1500);
+            }, 1600);
         }
 
         async function askMonto() {
@@ -1107,7 +1259,6 @@
             );
         }
 
-        // Preguntas orientadas a desconfianza y construcción de seguridad
         async function askConfianzaInicial() {
             await botSay(
                 `Es muy común que al buscar un crédito online aparezcan dudas o desconfianza, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>. ¿Qué te genera más duda o qué necesitás ver claro para sentirte seguro/a al operar con nosotros?`
@@ -1176,30 +1327,30 @@
                 `Lo que más me dio confianza fue que me respondieron todo sin evasivas y cumplimos tal como se habló.`,
                 `Valeria R. · +3,800 clientes atendidos`
             );
-            await pauseBetween(200);
+            await pauseBetween(550);
         }
 
         async function askOfertaInicial() {
             await botSay(
-                `Bien, te comento la metodología de trabajo: nosotros podemos habilitar un préstamo a nombre de <strong>${escapeHtml(state.nombre)}</strong>, del monto de <span class="hl-cyan">${escapeHtml(state.monto)}</span>, que se puede devolver <strong>hasta en 8 cuotas</strong> y al <span class="hl-gold">62%</span>.<br><br>¿<strong>Te gustaría solicitarlo</strong>?`
+                `Bien, te comento la metodología de trabajo: nosotros podemos habilitar un préstamo a nombre de <strong>${escapeHtml(state.nombre)}</strong>, del monto de <span class="hl-cyan">${escapeHtml(state.monto)}</span>, que se puede devolver <strong>hasta en 8 cuotas</strong> y al <span class="hl-gold">62%</span>, <strong>con cierto procedimiento</strong>.<br><br>¿<strong>Te gustaría solicitarlo</strong>?`
             );
 
             setChoiceControl([
                 {
                     html: `<i class="fa-solid fa-check"></i> Sí, me gustaría solicitarlo`,
                     onClick: () => {
-                        state.quiereSolicitar = "Sí, desea solicitarlo";
+                        state.quiereSolicitar = "Sí, desea solicitarlo (con el procedimiento indicado)";
                         addUserMessage("Sí, me gustaría solicitarlo");
                         setMeter(70);
                         askPasoCliente();
                     }
                 },
                 {
-                    html: `<i class="fa-solid fa-arrow-right"></i> Sí, quiero ver cómo se habilita`,
+                    html: `<i class="fa-solid fa-list-check"></i> Sí, explicame el procedimiento`,
                     alt: true,
                     onClick: () => {
-                        state.quiereSolicitar = "Sí, quiere ver cómo se habilita";
-                        addUserMessage("Sí, quiero ver cómo se habilita");
+                        state.quiereSolicitar = "Sí, quiere conocer el procedimiento para habilitarlo";
+                        addUserMessage("Sí, explicame el procedimiento");
                         setMeter(70);
                         askPasoCliente();
                     }
@@ -1207,15 +1358,20 @@
             ]);
         }
 
+        // Explicación clara y directa en un solo mensaje + recuadro "¡Ojo!"
         async function askPasoCliente() {
             await botSay(
-                `Perfecto, te comentamos la metodología de trabajo nuestra: al no figurar como cliente, podemos habilitarte un préstamo pequeño de <span class="hl-cyan">$10,000</span> a devolver <span class="hl-cyan">$20,000</span>; luego de eso, podés solicitar el monto más grande.<br><br>Este préstamo lo podés devolver <strong>en el día o en la semana</strong>. Lo ideal sería que devuelvas <strong>en el día</strong> así tramitamos el monto más grande de <span class="hl-gold">${escapeHtml(state.monto)}</span> y cerramos <strong>HOY</strong> la operación.<br><br>¿<strong>Querés hacerte cliente</strong>?`
+                `Te lo detallo claro para que lo tengas bien presente: al no figurar como cliente en el sistema, primero se habilita una operación pequeña de <span class="hl-cyan">$10.000</span> a devolver <span class="hl-cyan">$20.000</span> (en el día o en la semana) para que <strong>figures como cliente dentro del Área de Clientes</strong>, y recién de ahí se tramita el monto mayor de <span class="hl-gold">${escapeHtml(state.monto)}</span>.<br><br>
+                <div class="ojo-box">
+                    <strong>¡Ojo!</strong> Esto se puede tramitar <strong>todo en el mismo día</strong>: si buscás <strong>${escapeHtml(state.monto)}</strong>, primero hacemos el monto pequeño (<strong>$10.000</strong> a devolver <strong>$20.000</strong>) y de ahí tramitamos el más grande sin problema.
+                </div><br>
+                ¿<strong>Querés hacerte cliente</strong> para avanzar con este paso?`
             );
 
             addInsightCard(
                 "why-variant",
-                "¿Por Qué Se Pide un Monto Pequeño Inicial ($10.000 → $20.000)?",
-                `Se solicita ese monto inicial para que <strong>figures como cliente dentro del Área de Clientes</strong>. Al no tener registro previo en nuestra cartera, esa operación te da de alta como cliente activo para poder habilitar luego montos mayores como <strong>${escapeHtml(state.monto)}</strong>.`,
+                "Motivo del Monto Inicial · Alta en Área de Clientes",
+                `El registro inicial de <strong>$10.000 → $20.000</strong> cumple la función de incorporarte como cliente activo en el sistema para habilitar líneas mayores como <strong>${escapeHtml(state.monto)}</strong>.`,
                 null,
                 null
             );
@@ -1240,7 +1396,7 @@
                     onClick: async () => {
                         addUserMessage("¿Por qué tengo que sacar sí o sí un monto pequeño?");
                         await botSay(
-                            `Porque el sistema exige esa instancia para que <strong>figures como cliente en el Área de Clientes</strong>. Una vez que quedás registrado como cliente, recién ahí se habilita la gestión por el monto mayor de <span class="hl-cyan">${escapeHtml(state.monto)}</span>. ¿<strong>Querés hacerte cliente</strong>?`
+                            `Porque es el requisito del sistema para que <strong>figures como cliente en el Área de Clientes</strong>. Una vez registrado/a como cliente, se habilita el trámite por <strong>${escapeHtml(state.monto)}</strong> sin inconvenientes. ¿<strong>Querés hacerte cliente</strong>?`
                         );
                         presentPasoClienteChoices();
                     }
@@ -1248,32 +1404,31 @@
             ]);
         }
 
-        // Filtro directo sobre los $10.000
         async function askFiltroDiezMil() {
             await botSay(
-                `Para ordenarnos bien y no hacerte perder tiempo: ¿<strong>contás hoy con los $10,000</strong> para realizar la operación inicial / devolución y avanzar con tu alta como cliente?`
+                `Aclaración importante: <span class="hl-green">vos no tenés que pagar nada por adelantado</span>; el circuito es que <strong>nosotros te enviamos los $10.000</strong> y vos <strong>solo realizás la devolución de $20.000 luego de que te enviemos esos $10.000</strong>.<br><br>Teniendo esto claro, ¿<strong>estás de acuerdo y listo/a para manejar los $10.000</strong> bajo esa mecánica y avanzar con tu alta como cliente?`
             );
 
             setChoiceControl([
                 {
-                    html: `<i class="fa-solid fa-wallet"></i> Sí, tengo los $10,000 disponibles`,
+                    html: `<i class="fa-solid fa-check-circle"></i> Sí, claro (no pago nada antes, devuelvo $20.000 luego de recibir los $10.000)`,
                     onClick: async () => {
-                        state.disponibilidad10k = "Sí, cuenta con los $10,000 hoy";
-                        state.detalle10k = "Disponibilidad inmediata de los $10,000";
-                        addUserMessage("Sí, tengo los $10,000 disponibles");
+                        state.disponibilidad10k = "Sí, de acuerdo con recibir $10.000 y devolver $20.000 luego (sin pagar nada antes)";
+                        state.detalle10k = "Sin pago previo; devolución de $20.000 posterior al envío de los $10.000";
+                        addUserMessage("Sí, claro (no pago nada antes, devuelvo $20.000 luego de recibir los $10.000)");
                         setMeter(87);
                         await botSay(
-                            `Excelente, tener los <span class="hl-green">$10,000</span> listos permite avanzar rápido con el alta y apuntar al cierre de <span class="hl-cyan">${escapeHtml(state.monto)}</span>.`
+                            `Excelente, queda clarísimo: <span class="hl-green">cero adelantos ni pagos previos</span>, recibís los <span class="hl-cyan">$10.000</span> y luego realizás la devolución de <span class="hl-gold">$20.000</span> para quedar habilitado/a y avanzar con <span class="hl-cyan">${escapeHtml(state.monto)}</span>.`
                         );
                         askCuandoDevolver();
                     }
                 },
                 {
-                    html: `<i class="fa-solid fa-clock"></i> No hoy, los consigo / reúno pronto`,
+                    html: `<i class="fa-solid fa-clock"></i> Lo organizo para más adelante en la semana`,
                     alt: true,
                     onClick: () => {
-                        state.disponibilidad10k = "No los tiene hoy en mano";
-                        addUserMessage("No hoy, los consigo / reúno pronto");
+                        state.disponibilidad10k = "Lo coordina más adelante en la semana";
+                        addUserMessage("Lo coordina más adelante en la semana");
                         setMeter(84);
                         askDetalleDiezMil();
                     }
@@ -1283,10 +1438,10 @@
 
         async function askDetalleDiezMil() {
             await botSay(
-                `Sin problema, seamos claros desde el inicio: ¿<strong>cómo o cuándo calculás tener los $10,000</strong> para poder cumplir con ese paso?`
+                `Sin problema, recordá que <strong>no tenés que pagar nada antes</strong> (solo devolver <strong>$20.000</strong> luego de que te enviemos los <strong>$10.000</strong>). ¿<strong>Cuándo o cómo estimás coordinarlo</strong>?`
             );
             setInputControl(
-                "Ej. Hoy a la tarde cobro / El viernes los tengo",
+                "Ej. Hoy a la tarde / El jueves me organizo",
                 "text",
                 async (val) => {
                     if (val.length < 2) return false;
@@ -1294,17 +1449,17 @@
                     addUserMessage(val);
                     setMeter(87);
                     await botSay(
-                        `Perfecto, lo dejamos registrado en tu ficha (<span class="hl-cyan">${escapeHtml(val)}</span>) para coordinar sin apuros ni malentendidos.`
+                        `Perfecto, lo dejamos asentado en tu ficha (<span class="hl-cyan">${escapeHtml(val)}</span>) para coordinar sin apuros.`
                     );
                     askCuandoDevolver();
                     return true;
                 },
-                "Indica cuándo o cómo estimás tener los $10,000."
+                "Indica cuándo o cómo estimás coordinarlo."
             );
         }
 
         async function askCuandoDevolver() {
-            await botSay(`Perfecto, ¿<strong>la devolución cuándo la harías</strong>?`);
+            await botSay(`Perfecto, ¿<strong>la devolución de los $20.000 (luego de recibir los $10.000) cuándo la harías</strong>?`);
 
             setChoiceControl([
                 {
@@ -1368,7 +1523,8 @@
 
         async function showFinalSummary() {
             await botSay(
-                `Listo, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>. Tu ficha quedó completa y lista para pasar con un asesor habilitado de nuestra mesa.`
+                `Listo, <span class="hl-cyan">${escapeHtml(state.nombre)}</span>. Tu ficha quedó completa y lista para pasar con un asesor habilitado de nuestra mesa.`,
+                "complete"
             );
 
             const sheet = document.createElement("div");
@@ -1384,9 +1540,9 @@
                 <div class="s-row"><span>Edad</span><strong>${escapeHtml(state.edad)}</strong></div>
                 <div class="s-row"><span>Trabajo actual</span><strong>${escapeHtml(state.trabajo)}</strong></div>
                 <div class="s-row"><span>Punto de confianza</span><strong>${escapeHtml(state.dudaConfianza)}</strong></div>
-                <div class="s-row"><span>Plan de referencia</span><strong>Hasta 8 cuotas · 62%</strong></div>
-                <div class="s-row"><span>Alta Área de Clientes</span><strong>$10,000 → Devolver $20,000</strong></div>
-                <div class="s-row"><span>Filtro de $10,000</span><strong>${escapeHtml(state.disponibilidad10k)} (${escapeHtml(state.detalle10k)})</strong></div>
+                <div class="s-row"><span>Plan de referencia</span><strong>${escapeHtml(state.monto)} · hasta 8 cuotas · 62% (con procedimiento)</strong></div>
+                <div class="s-row"><span>Mecánica $10.000 → $20.000</span><strong>Sin pago previo: se envían $10.000 y se devuelven $20.000 luego</strong></div>
+                <div class="s-row"><span>Coordinación</span><strong>${escapeHtml(state.disponibilidad10k)} (${escapeHtml(state.detalle10k)})</strong></div>
                 <div class="s-row"><span>Devolución</span><strong>${escapeHtml(state.devolucionTipo)} (${escapeHtml(state.diaSemana)})</strong></div>
                 <div class="s-row"><span>ALIAS a su nombre</span><strong style="color:var(--cyan);">${escapeHtml(state.alias)}</strong></div>
             `;
@@ -1423,14 +1579,15 @@
                 "----------------------------------------",
                 "🛡️ *CONFIANZA Y VALIDACIÓN*",
                 `• *Aspecto clave para confianza:* *${state.dudaConfianza}*`,
-                `• *Filtro de $10,000:* *${state.disponibilidad10k}*`,
-                `• *Detalle disponibilidad:* *${state.detalle10k}*`,
+                "• *Condición $10.000:* *No paga nada antes; se le envían $10.000 y realiza la devolución de $20.000 luego*",
+                `• *Estado / Coordinación:* *${state.disponibilidad10k}*`,
+                `• *Detalle:* *${state.detalle10k}*`,
                 "----------------------------------------",
                 "📊 *METODOLOGÍA Y CONDICIONES*",
-                `• *Línea consultada:* *${state.monto}* (hasta en *8 cuotas* al *62%*)`,
+                `• *Línea consultada:* *${state.monto}* (hasta en *8 cuotas* al *62%*, *con cierto procedimiento*)`,
                 `• *Interés en solicitar:* *${state.quiereSolicitar}*`,
                 `• *Alta para figurar en Área de Clientes:* *${state.quiereHacerseCliente}*`,
-                "• *Préstamo inicial de habilitación:* *$10,000* → A devolver *$20,000*",
+                "• *Préstamo inicial de habilitación:* *$10.000* enviados → Devolución *$20.000* posterior (posible todo en el mismo día)",
                 `• *Cuándo realiza la devolución:* *${state.devolucionTipo}*`,
                 `• *Detalle / Día de devolución:* *${state.diaSemana}*`,
                 "----------------------------------------",
