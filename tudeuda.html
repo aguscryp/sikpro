@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>tudeuda.ar — Soluciones de Deuda</title>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg-app: #eef1f5;
@@ -96,15 +95,17 @@
     .app-brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 12px;
     }
 
+    /* Logotipo corporativo renovado */
     .app-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 9px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(145deg, #17253b, #0c1524);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -112,7 +113,7 @@
     }
 
     .app-name {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       line-height: 1.1;
@@ -485,39 +486,29 @@
       color: var(--ink-main);
     }
 
-    .pdf-wa-btn {
+    .wa-send-btn {
       margin-top: 14px;
       width: 100%;
       padding: 13px 16px;
       border-radius: 10px;
-      border: none;
       background: var(--brand-dark);
       color: #ffffff;
-      font-family: inherit;
+      text-decoration: none;
       font-size: 0.9rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      cursor: pointer;
+      gap: 9px;
       transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
-    .pdf-wa-btn:hover {
+    .wa-send-btn:hover {
       background: #1e293b;
       transform: translateY(-1px);
     }
 
-    .pdf-hint {
-      margin-top: 8px;
-      font-size: 0.72rem;
-      color: var(--ink-faint);
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    /* COMPOSITOR */
+    /* COMPOSITOR CON BOTÓN DE ÍCONO */
     .composer-bar {
       padding: 13px 18px;
       background: var(--surface);
@@ -545,25 +536,31 @@
       border-color: var(--brand-dark);
     }
 
-    .composer-bar button[type="submit"] {
+    .send-icon-btn {
+      width: 42px;
       height: 42px;
-      padding: 0 20px;
       border-radius: 10px;
       border: none;
       background: var(--brand-dark);
       color: #ffffff;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      transition: background-color 0.15s ease, opacity 0.15s ease;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
     }
 
-    .composer-bar button[type="submit"]:hover:not(:disabled) {
+    .send-icon-btn:hover:not(:disabled) {
       background: #1e293b;
+      transform: translateY(-1px);
     }
 
-    .composer-bar button[type="submit"]:disabled {
+    .send-icon-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .send-icon-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
     }
@@ -592,10 +589,13 @@
   <div class="webapp-shell">
     <header class="app-topbar">
       <div class="app-brand">
+        <!-- Logotipo corporativo profesional: monograma/escudo con conexión -->
         <div class="app-logo" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 16.5C4 11.5 7.5 7.5 12 7.5C16.5 7.5 20 11.5 20 16.5"/>
-            <line x1="3" y1="19.5" x2="21" y2="19.5"/>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"/>
+            <line x1="8" y1="9" x2="16" y2="9"/>
+            <line x1="8" y1="13" x2="13" y2="13"/>
+            <circle cx="16.5" cy="15.5" r="2"/>
           </svg>
         </div>
         <div>
@@ -649,7 +649,11 @@
         autocomplete="off"
         required
       />
-      <button type="submit" id="sendButton">Enviar</button>
+      <button type="submit" class="send-icon-btn" id="sendButton" aria-label="Enviar mensaje">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+        </svg>
+      </button>
     </form>
   </div>
 
@@ -705,7 +709,7 @@
     loopDots();
 
     /* ==========================================================
-       2. SONIDOS DE ENVÍO Y RECEPCIÓN
+       2. SONIDOS PROFESIONALES ESTILO WHATSAPP
     ========================================================== */
     let soundEnabled = true;
     let audioCtx = null;
@@ -721,29 +725,39 @@
       return audioCtx;
     }
 
-    function tone(f1, f2, dur, vol, delay = 0) {
+    function playWaTone(freq, duration, peakGain, delay = 0, type = "sine") {
       if (!soundEnabled) return;
       const ac = getAudio();
       if (!ac) return;
-      const now = ac.currentTime + delay;
+
+      const t = ac.currentTime + delay;
       const osc = ac.createOscillator();
       const gain = ac.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(f1, now);
-      osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(peakGain, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+
       osc.connect(gain);
       gain.connect(ac.destination);
-      osc.start(now);
-      osc.stop(now + dur + 0.02);
+
+      osc.start(t);
+      osc.stop(t + duration + 0.02);
     }
 
-    function playSent() { tone(480, 790, 0.07, 0.045, 0); }
+    // Sonido nítido y corto de envío estilo WhatsApp
+    function playSent() {
+      playWaTone(1046.5, 0.065, 0.045, 0, "sine");
+      playWaTone(1318.5, 0.055, 0.03, 0.025, "sine");
+    }
+
+    // Doble tono suave y cálido de recepción estilo WhatsApp
     function playReceived() {
-      tone(720, 580, 0.08, 0.04, 0);
-      tone(860, 960, 0.1, 0.035, 0.05);
+      playWaTone(783.99, 0.075, 0.04, 0, "sine");
+      playWaTone(1046.5, 0.11, 0.042, 0.075, "sine");
     }
 
     const audioBtn = document.getElementById("audioBtn");
@@ -767,7 +781,7 @@
     });
 
     /* ==========================================================
-       3. SESIÓN FIJA DE ASESOR + OBJETIVO DE NEGOCIACIÓN SEGURA
+       3. ASESOR NUEVO EN CADA INGRESO + MENSAJE WSP FORMATEADO
     ========================================================== */
     const WHATSAPP_TARGET = "5492645615296";
 
@@ -786,11 +800,8 @@
       "Matías Acosta"
     ];
 
-    let sessionAdvisor = sessionStorage.getItem("tudeuda_webapp_advisor");
-    if (!sessionAdvisor) {
-      sessionAdvisor = ADVISORS[Math.floor(Math.random() * ADVISORS.length)];
-      sessionStorage.setItem("tudeuda_webapp_advisor", sessionAdvisor);
-    }
+    // No se guarda en storage: cambia cada vez que se ingresa de nuevo al sitio
+    const sessionAdvisor = ADVISORS[Math.floor(Math.random() * ADVISORS.length)];
     document.getElementById("advisorName").textContent = sessionAdvisor;
 
     const STEPS = [
@@ -884,7 +895,6 @@
     let idx = 0;
     let busy = false;
     let awaitingSheetConfirmation = false;
-    let lastInvoiceData = null;
 
     const streamArea = document.getElementById("streamArea");
     const composerForm = document.getElementById("composerForm");
@@ -1077,136 +1087,67 @@
       }
     }
 
-    /* ==========================================================
-       4. GENERACIÓN DE PDF PROFESIONAL + REDIRECCIÓN A WHATSAPP
-    ========================================================== */
-    function generateProfessionalPdf(folio, fechaHoy, rows) {
-      if (!window.jspdf || !window.jspdf.jsPDF) return;
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
-
-      const pageW = doc.internal.pageSize.getWidth();
-
-      // Encabezado ejecutivo oscuro
-      doc.setFillColor(11, 19, 32);
-      doc.rect(0, 0, pageW, 34, "F");
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(18);
-      doc.text("tudeuda.ar", 16, 16);
-
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(9.5);
-      doc.setTextColor(186, 198, 214);
-      doc.text("Planilla de Evaluacion, Rastreo y Negociacion Segura de Deudas", 16, 24);
-
-      doc.setTextColor(255, 255, 255);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(9.5);
-      doc.text(`Comprobante: ${folio}`, pageW - 16, 15, { align: "right" });
-      doc.setFont("helvetica", "normal");
-      doc.setFontSize(8.5);
-      doc.text(`Fecha: ${fechaHoy}`, pageW - 16, 22, { align: "right" });
-
-      // Subfranja informativa
-      doc.setFillColor(247, 249, 252);
-      doc.rect(16, 40, pageW - 32, 14, "F");
-      doc.setDrawColor(203, 213, 225);
-      doc.rect(16, 40, pageW - 32, 14, "S");
-
-      doc.setTextColor(15, 23, 42);
-      doc.setFont("helvetica", "bold");
-      doc.setFontSize(8.5);
-      doc.text(`Asesor asignado: ${sessionAdvisor}`, 20, 46.5);
-      doc.setFont("helvetica", "normal");
-      doc.setTextColor(71, 85, 105);
-      doc.text("Proposito: Evitar estafas y falsos estudios juridicos · Informacion precisa", 20, 51.5);
-
-      // Filas de la planilla
-      let y = 62;
-      rows.forEach((item, index) => {
-        if (y > 268) {
-          doc.addPage();
-          y = 22;
-        }
-        if (index % 2 === 0) {
-          doc.setFillColor(250, 251, 253);
-          doc.rect(16, y - 4.5, pageW - 32, 9.5, "F");
-        }
-        doc.setDrawColor(226, 232, 240);
-        doc.line(16, y + 5, pageW - 16, y + 5);
-
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(8.5);
-        doc.setTextColor(71, 85, 105);
-        doc.text(`${item.label}:`, 20, y + 1.2);
-
-        doc.setFont("helvetica", "normal");
-        doc.setTextColor(15, 23, 42);
-        const wrapped = doc.splitTextToSize(String(item.value || "-"), pageW - 86);
-        doc.text(wrapped, 78, y + 1.2);
-
-        const rowHeight = Math.max(9.5, wrapped.length * 4.5 + 4);
-        y += rowHeight;
-      });
-
-      // Pie de página
-      doc.setFont("helvetica", "italic");
-      doc.setFontSize(8);
-      doc.setTextColor(100, 116, 139);
-      doc.text(
-        "tudeuda.ar — Ayudamos a negociar deudas de una mejor manera y con total seguridad.",
-        16,
-        285
-      );
-
-      doc.save(`Planilla-tudeuda-ar-${folio}.pdf`);
-    }
-
-    function openWhatsAppWithSummary(folio, rows) {
-      const waText = [
-        `PLANILLA TUDEUDA.AR (${folio})`,
-        `Asesor: ${sessionAdvisor}`,
-        "----------------------------------------",
-        ...rows.map(r => `${r.label}: ${r.value}`)
+    function buildWhatsAppMessage(folio, fechaHoy) {
+      return [
+        "🏢 *TUDEUDA.AR — PLANILLA DE ASESORAMIENTO*",
+        "🛡️ _Negociación segura · Información precisa_",
+        "━━━━━━━━━━━━━━━━━━━━",
+        `📋 *Comprobante:* ${folio}`,
+        `📅 *Fecha:* ${fechaHoy}`,
+        `🎧 *Asesor asignado:* ${sessionAdvisor}`,
+        "━━━━━━━━━━━━━━━━━━━━",
+        "",
+        "📌 *DATOS DEL TITULAR*",
+        `- *Nombre y apellido:* ${data.nombre_apellido}`,
+        `- *Edad:* ${data.edad}`,
+        `- *Localidad:* ${data.localidad}`,
+        `- *DNI:* ${data.dni}`,
+        "",
+        "📊 *SITUACIÓN DE DEUDA Y PERFIL*",
+        `- *Tipo de deuda:* ${data.tipo_deuda}`,
+        `- *Contactos previos:* ${data.contacto_previo}`,
+        `- *Trabajo actual:* ${data.trabajo_actual}`,
+        `- *Ingreso mensual:* ${data.ingreso_mensual}`,
+        `- *Motivo del atraso:* ${data.motivo_atraso}`,
+        `- *Organización de pagos:* ${data.organizacion}`,
+        `- *Dificultades / Ansiedad:* ${data.dificultades}`,
+        "",
+        "💼 *GESTIÓN Y TRÁMITE*",
+        `- *Servicio de tramiterío ($22.000):* ${data.servicio_22000}`,
+        "━━━━━━━━━━━━━━━━━━━━",
+        "✅ _Planilla enviada por WhatsApp para asesoramiento integral sobre la totalidad de la deuda._"
       ].join("\n");
-
-      const waUrl = `https://wa.me/${WHATSAPP_TARGET}?text=${encodeURIComponent(waText)}`;
-      window.open(waUrl, "_blank", "noopener,noreferrer");
     }
 
     function renderInvoiceSheet() {
       const folio = "FAC-" + Math.floor(100000 + Math.random() * 900000);
       const fechaHoy = new Date().toLocaleDateString("es-AR");
 
-      const rows = [
-        { label: "Nombre y apellido", value: data.nombre_apellido },
-        { label: "Edad", value: data.edad },
-        { label: "Localidad", value: data.localidad },
-        { label: "DNI", value: data.dni },
-        { label: "Tipo de deuda", value: data.tipo_deuda },
-        { label: "Contactos previos", value: data.contacto_previo },
-        { label: "Trabajo actual", value: data.trabajo_actual },
-        { label: "Ingreso mensual", value: data.ingreso_mensual },
-        { label: "Motivo del atraso", value: data.motivo_atraso },
-        { label: "Organización de pagos", value: data.organizacion },
-        { label: "Dificultades / Ansiedad", value: data.dificultades },
-        { label: "Trámite ($22.000)", value: data.servicio_22000 }
-      ];
-
-      lastInvoiceData = { folio, fechaHoy, rows };
-
       const lines = [
         "==========================================",
         "TUDEUDA.AR — PLANILLA / COMPROBANTE",
         "Negociación segura · Información precisa",
         "==========================================",
-        ...rows.map(r => `${r.label}: ${r.value}`),
+        `Nombre y apellido: ${data.nombre_apellido}`,
+        `Edad: ${data.edad}`,
+        `Localidad: ${data.localidad}`,
+        `DNI: ${data.dni}`,
         "------------------------------------------",
+        `Tipo de deuda: ${data.tipo_deuda}`,
+        `Contactos previos: ${data.contacto_previo}`,
+        `Trabajo actual: ${data.trabajo_actual}`,
+        `Ingreso mensual: ${data.ingreso_mensual}`,
+        `Motivo del atraso: ${data.motivo_atraso}`,
+        `Organización de pagos: ${data.organizacion}`,
+        `Dificultades / Ansiedad: ${data.dificultades}`,
+        "------------------------------------------",
+        `Servicio de tramiterío ($22.000): ${data.servicio_22000}`,
         `Asesor de sesión: ${sessionAdvisor}`,
         "=========================================="
       ].join("\n");
+
+      const waMessage = buildWhatsAppMessage(folio, fechaHoy);
+      const waHref = `https://wa.me/${WHATSAPP_TARGET}?text=${encodeURIComponent(waMessage)}`;
 
       const card = document.createElement("div");
       card.className = "invoice-card";
@@ -1226,25 +1167,20 @@
           <span>Envío: <strong>Por WhatsApp</strong></span>
           <span>Servicio trámite: <strong>$22.000</strong></span>
         </div>
-        <button type="button" class="pdf-wa-btn" id="pdfAndWaBtn">
-          <span>Generar PDF e ir a WhatsApp</span>
-        </button>
-        <div class="pdf-hint">
-          Se descargará tu planilla en PDF lista para adjuntar y se abrirá el chat de WhatsApp con el resumen.
-        </div>
+        <a class="wa-send-btn" id="directWaLink" href="${waHref}" target="_blank" rel="noopener noreferrer">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+          <span>Enviar planilla por WhatsApp</span>
+        </a>
       `;
 
       streamArea.appendChild(card);
       scrollBottom();
       playReceived();
 
-      document.getElementById("pdfAndWaBtn").addEventListener("click", () => {
-        if (!lastInvoiceData) return;
+      document.getElementById("directWaLink").addEventListener("click", () => {
         playSent();
-        generateProfessionalPdf(lastInvoiceData.folio, lastInvoiceData.fechaHoy, lastInvoiceData.rows);
-        setTimeout(() => {
-          openWhatsAppWithSummary(lastInvoiceData.folio, lastInvoiceData.rows);
-        }, 350);
       });
     }
 
