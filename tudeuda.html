@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>tudeuda.ar — Soluciones de Deuda</title>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg-app: #eef1f5;
@@ -340,7 +341,7 @@
       transform: scale(1.05);
     }
 
-    /* OPCIONES RÁPIDAS EN PREGUNTAS PUNTUALES */
+    /* OPCIONES RÁPIDAS */
     .quick-options {
       display: flex;
       flex-wrap: wrap;
@@ -484,26 +485,36 @@
       color: var(--ink-main);
     }
 
-    .wa-send-btn {
+    .pdf-wa-btn {
       margin-top: 14px;
       width: 100%;
       padding: 13px 16px;
       border-radius: 10px;
+      border: none;
       background: var(--brand-dark);
       color: #ffffff;
-      text-decoration: none;
+      font-family: inherit;
       font-size: 0.9rem;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
+      cursor: pointer;
       transition: background-color 0.15s ease, transform 0.15s ease;
     }
 
-    .wa-send-btn:hover {
+    .pdf-wa-btn:hover {
       background: #1e293b;
       transform: translateY(-1px);
+    }
+
+    .pdf-hint {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--ink-faint);
+      text-align: center;
+      line-height: 1.4;
     }
 
     /* COMPOSITOR */
@@ -589,7 +600,7 @@
         </div>
         <div>
           <div class="app-name">tudeuda.ar</div>
-          <div class="app-sub">Conexión y búsqueda de soluciones para tus deudas</div>
+          <div class="app-sub">Negociación segura, rastreo real y soluciones de deuda</div>
         </div>
       </div>
 
@@ -624,7 +635,7 @@
           <span id="advisorName">Asignando asesor...</span>
           <span class="role-tag">Asesor en línea</span>
         </div>
-        <div class="advisor-detail">Sesión privada activa · Atención y tramiterío en Argentina</div>
+        <div class="advisor-detail">Sesión privada activa · Información precisa y negociación segura</div>
       </div>
     </section>
 
@@ -756,9 +767,9 @@
     });
 
     /* ==========================================================
-       3. SESIÓN FIJA DE ASESOR + FLUJO CON OPCIONES PUNTUALES
+       3. SESIÓN FIJA DE ASESOR + OBJETIVO DE NEGOCIACIÓN SEGURA
     ========================================================== */
-    const WHATSAPP_NUMBER = "5492645615296";
+    const WHATSAPP_TARGET = "5492645615296";
 
     const ADVISORS = [
       "Lucía Fernández",
@@ -782,14 +793,13 @@
     }
     document.getElementById("advisorName").textContent = sessionAdvisor;
 
-    // Solo ciertas preguntas ofrecen opciones rápidas; otras son de escritura libre
     const STEPS = [
       {
         key: "nombre_apellido",
         label: "Nombre y apellido",
         options: null,
         html: () =>
-          `¡Hola! Te atiende <span class="highlight-bold">${esc(sessionAdvisor)}</span> desde <span class="highlight-bold">tudeuda.ar</span>. Tu consulta es <span class="highlight-bold">100% confidencial</span> y sin compromiso inicial.<br><br>Trabajamos conectando a las personas con alternativas y acuerdos reales para buscar <span class="highlight-bold">soluciones a sus deudas</span>.<br><br>Para empezar, ¿cuál es tu <span class="highlight-bold">nombre y apellido</span>?`
+          `¡Hola! Te atiende <span class="highlight-bold">${esc(sessionAdvisor)}</span> desde <span class="highlight-bold">tudeuda.ar</span>.<br><br>Nuestro objetivo es <span class="highlight-bold">ayudar a que la gente pueda negociar sus deudas de una mejor manera y con total seguridad</span>, evitando estafas o falsos estudios jurídicos que juegan con las personas y dándote siempre <span class="highlight-bold">información precisa</span> tras rastrear dónde está radicada la deuda.<br><br>Para comenzar, ¿cuál es tu <span class="highlight-bold">nombre y apellido</span>?`
       },
       {
         key: "edad",
@@ -810,7 +820,7 @@
         label: "DNI",
         options: null,
         html: () =>
-          `¿Me pasás tu número de <span class="highlight-bold">DNI</span>? Lo utilizamos para <span class="highlight-bold">rastrear el estado de tu deuda</span> y ver qué opciones se pueden gestionar.`
+          `¿Me pasás tu número de <span class="highlight-bold">DNI</span>? Lo usamos para <span class="highlight-bold">rastrear la deuda</span>, verificar dónde está radicada con <span class="highlight-bold">información precisa</span> y negociar con total seguridad.`
       },
       {
         key: "tipo_deuda",
@@ -822,9 +832,9 @@
       {
         key: "contacto_previo",
         label: "Contactos o reclamos previos",
-        options: ["Sí, me contactaron", "Aún no me contactaron", "Solo llamados / mensajes"],
+        options: ["Sí, me contactaron", "Aún no me contactaron", "Recibí amenazas o falsos estudios"],
         html: () =>
-          `Para conocer bien tu panorama: ¿ya te <span class="highlight-bold">contactaron o intimaron</span> por esta deuda, o todavía no recibiste reclamos?`
+          `Para cuidar tu tranquilidad: ¿ya te <span class="highlight-bold">contactaron</span> por esta deuda o te presionaron desde algún supuesto estudio?`
       },
       {
         key: "trabajo_actual",
@@ -866,7 +876,7 @@
         label: "Servicio de $22.000 (Trámite)",
         options: ["Sí, cuento con los $22.000", "No los tengo hoy (no es problema)"],
         html: () =>
-          `Te cuento con total claridad cómo trabajamos: en <span class="highlight-bold">tudeuda.ar</span> contamos con un servicio de <span class="highlight-bold">$22.000</span> destinado a realizar <span class="highlight-bold">todo el tramiterío</span> de relevamiento, gestión y búsqueda de soluciones para tu caso.<br><br>¿Hoy contás con los <span class="highlight-bold">$22.000</span> o no? <span class="highlight-bold">Si no los tenés ahora, no es un problema</span>: igual registramos tu ficha y te asesoramos para ver cómo avanzar.`
+          `Te contamos con total transparencia: en <span class="highlight-bold">tudeuda.ar</span> manejamos un servicio de <span class="highlight-bold">$22.000</span> para realizar <span class="highlight-bold">todo el tramiterío</span>, rastrear la deuda con información precisa y negociar de una mejor manera y con total seguridad.<br><br>¿Hoy contás con los <span class="highlight-bold">$22.000</span> o no? <span class="highlight-bold">Si no los tenés ahora, no es un problema</span>: igualmente armamos tu planilla y te asesoramos.`
       }
     ];
 
@@ -874,6 +884,7 @@
     let idx = 0;
     let busy = false;
     let awaitingSheetConfirmation = false;
+    let lastInvoiceData = null;
 
     const streamArea = document.getElementById("streamArea");
     const composerForm = document.getElementById("composerForm");
@@ -890,7 +901,7 @@
 
     function formatUserBold(raw) {
       const safe = esc(raw);
-      return safe.replace(/(\$\s?22\.?000|22\.?000|no los tengo|no es problema|sí|si)/gi, `<span class="highlight-bold">$1</span>`);
+      return safe.replace(/(\$\s?22\.?000|22\.?000|no los tengo|no es problema|falsos estudios|sí|si)/gi, `<span class="highlight-bold">$1</span>`);
     }
 
     function currentHour() {
@@ -1053,7 +1064,7 @@
         });
       } else {
         awaitingSheetConfirmation = true;
-        const noticeHtml = `Listo, <span class="highlight-bold">${esc(data.nombre_apellido)}</span>. Ya se generó tu <span class="highlight-bold">planilla</span> con toda la información relevada.<br><br>Para avanzar, tenés que <span class="highlight-bold">enviarla a un asesor por WhatsApp</span> al <span class="highlight-bold">2645615296</span> donde te asesorarán en la totalidad de tu deuda.`;
+        const noticeHtml = `Listo, <span class="highlight-bold">${esc(data.nombre_apellido)}</span>. Ya se generó tu <span class="highlight-bold">planilla</span> con información precisa para negociar de una mejor manera y con total seguridad.<br><br>Tenés que <span class="highlight-bold">enviarla por WhatsApp</span> a un asesor para que te asesoren en la totalidad de tu deuda.`;
 
         botSend(
           noticeHtml,
@@ -1066,33 +1077,136 @@
       }
     }
 
+    /* ==========================================================
+       4. GENERACIÓN DE PDF PROFESIONAL + REDIRECCIÓN A WHATSAPP
+    ========================================================== */
+    function generateProfessionalPdf(folio, fechaHoy, rows) {
+      if (!window.jspdf || !window.jspdf.jsPDF) return;
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+
+      const pageW = doc.internal.pageSize.getWidth();
+
+      // Encabezado ejecutivo oscuro
+      doc.setFillColor(11, 19, 32);
+      doc.rect(0, 0, pageW, 34, "F");
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text("tudeuda.ar", 16, 16);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9.5);
+      doc.setTextColor(186, 198, 214);
+      doc.text("Planilla de Evaluacion, Rastreo y Negociacion Segura de Deudas", 16, 24);
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(9.5);
+      doc.text(`Comprobante: ${folio}`, pageW - 16, 15, { align: "right" });
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(8.5);
+      doc.text(`Fecha: ${fechaHoy}`, pageW - 16, 22, { align: "right" });
+
+      // Subfranja informativa
+      doc.setFillColor(247, 249, 252);
+      doc.rect(16, 40, pageW - 32, 14, "F");
+      doc.setDrawColor(203, 213, 225);
+      doc.rect(16, 40, pageW - 32, 14, "S");
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(8.5);
+      doc.text(`Asesor asignado: ${sessionAdvisor}`, 20, 46.5);
+      doc.setFont("helvetica", "normal");
+      doc.setTextColor(71, 85, 105);
+      doc.text("Proposito: Evitar estafas y falsos estudios juridicos · Informacion precisa", 20, 51.5);
+
+      // Filas de la planilla
+      let y = 62;
+      rows.forEach((item, index) => {
+        if (y > 268) {
+          doc.addPage();
+          y = 22;
+        }
+        if (index % 2 === 0) {
+          doc.setFillColor(250, 251, 253);
+          doc.rect(16, y - 4.5, pageW - 32, 9.5, "F");
+        }
+        doc.setDrawColor(226, 232, 240);
+        doc.line(16, y + 5, pageW - 16, y + 5);
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(8.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(`${item.label}:`, 20, y + 1.2);
+
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(15, 23, 42);
+        const wrapped = doc.splitTextToSize(String(item.value || "-"), pageW - 86);
+        doc.text(wrapped, 78, y + 1.2);
+
+        const rowHeight = Math.max(9.5, wrapped.length * 4.5 + 4);
+        y += rowHeight;
+      });
+
+      // Pie de página
+      doc.setFont("helvetica", "italic");
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(
+        "tudeuda.ar — Ayudamos a negociar deudas de una mejor manera y con total seguridad.",
+        16,
+        285
+      );
+
+      doc.save(`Planilla-tudeuda-ar-${folio}.pdf`);
+    }
+
+    function openWhatsAppWithSummary(folio, rows) {
+      const waText = [
+        `PLANILLA TUDEUDA.AR (${folio})`,
+        `Asesor: ${sessionAdvisor}`,
+        "----------------------------------------",
+        ...rows.map(r => `${r.label}: ${r.value}`)
+      ].join("\n");
+
+      const waUrl = `https://wa.me/${WHATSAPP_TARGET}?text=${encodeURIComponent(waText)}`;
+      window.open(waUrl, "_blank", "noopener,noreferrer");
+    }
+
     function renderInvoiceSheet() {
       const folio = "FAC-" + Math.floor(100000 + Math.random() * 900000);
       const fechaHoy = new Date().toLocaleDateString("es-AR");
 
+      const rows = [
+        { label: "Nombre y apellido", value: data.nombre_apellido },
+        { label: "Edad", value: data.edad },
+        { label: "Localidad", value: data.localidad },
+        { label: "DNI", value: data.dni },
+        { label: "Tipo de deuda", value: data.tipo_deuda },
+        { label: "Contactos previos", value: data.contacto_previo },
+        { label: "Trabajo actual", value: data.trabajo_actual },
+        { label: "Ingreso mensual", value: data.ingreso_mensual },
+        { label: "Motivo del atraso", value: data.motivo_atraso },
+        { label: "Organización de pagos", value: data.organizacion },
+        { label: "Dificultades / Ansiedad", value: data.dificultades },
+        { label: "Trámite ($22.000)", value: data.servicio_22000 }
+      ];
+
+      lastInvoiceData = { folio, fechaHoy, rows };
+
       const lines = [
         "==========================================",
-        "TUDEUDA.AR — COMPROBANTE / PLANILLA DE CASO",
+        "TUDEUDA.AR — PLANILLA / COMPROBANTE",
+        "Negociación segura · Información precisa",
         "==========================================",
-        `Titular: ${data.nombre_apellido}`,
-        `Edad: ${data.edad}`,
-        `Localidad: ${data.localidad}`,
-        `DNI: ${data.dni}`,
+        ...rows.map(r => `${r.label}: ${r.value}`),
         "------------------------------------------",
-        `Tipo de deuda: ${data.tipo_deuda}`,
-        `Contactos previos: ${data.contacto_previo}`,
-        `Trabajo actual: ${data.trabajo_actual}`,
-        `Ingreso mensual: ${data.ingreso_mensual}`,
-        `Motivo del atraso: ${data.motivo_atraso}`,
-        `Organización de pagos: ${data.organizacion}`,
-        `Dificultades / Ansiedad: ${data.dificultades}`,
-        "------------------------------------------",
-        `Servicio de tramiterío ($22.000): ${data.servicio_22000}`,
         `Asesor de sesión: ${sessionAdvisor}`,
         "=========================================="
       ].join("\n");
-
-      const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`;
 
       const card = document.createElement("div");
       card.className = "invoice-card";
@@ -1100,7 +1214,7 @@
         <div class="invoice-top">
           <div>
             <div class="invoice-brand">tudeuda.ar · Planilla Detallada</div>
-            <div class="invoice-sub">Gestión y búsqueda de soluciones para deudas</div>
+            <div class="invoice-sub">Rastreo de deuda y negociación con total seguridad</div>
           </div>
           <div class="invoice-meta-right">
             <div class="invoice-folio">${folio}</div>
@@ -1109,20 +1223,31 @@
         </div>
         <div class="invoice-body">${esc(lines)}</div>
         <div class="invoice-foot-note">
-          <span>Destino de asesoramiento: <strong>WhatsApp 2645615296</strong></span>
+          <span>Envío: <strong>Por WhatsApp</strong></span>
           <span>Servicio trámite: <strong>$22.000</strong></span>
         </div>
-        <a class="wa-send-btn" href="${waHref}" target="_blank" rel="noopener noreferrer">
-          <span>Enviar planilla a WhatsApp (2645615296)</span>
-        </a>
+        <button type="button" class="pdf-wa-btn" id="pdfAndWaBtn">
+          <span>Generar PDF e ir a WhatsApp</span>
+        </button>
+        <div class="pdf-hint">
+          Se descargará tu planilla en PDF lista para adjuntar y se abrirá el chat de WhatsApp con el resumen.
+        </div>
       `;
 
       streamArea.appendChild(card);
       scrollBottom();
       playReceived();
+
+      document.getElementById("pdfAndWaBtn").addEventListener("click", () => {
+        if (!lastInvoiceData) return;
+        playSent();
+        generateProfessionalPdf(lastInvoiceData.folio, lastInvoiceData.fechaHoy, lastInvoiceData.rows);
+        setTimeout(() => {
+          openWhatsAppWithSummary(lastInvoiceData.folio, lastInvoiceData.rows);
+        }, 350);
+      });
     }
 
-    // Inicio
     botSend(STEPS[0].html(data), STEPS[0].options, (picked) => {
       handleAnswerValue(picked);
     });
