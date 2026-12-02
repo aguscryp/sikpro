@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>tudeuda.ar — Soluciones de Deuda</title>
+  <style>
+    :root {
+      --bg-app: #eef1f5;
+      --surface: #ffffff;
+      --surface-soft: #f7f9fc;
+      --surface-muted: #eef2f7;
+      --ink-main: #0f172a;
+      --ink-sub: #475569;
+      --ink-faint: #64748b;
+      --border-light: #e2e8f0;
+      --border-mid: #cbd5e1;
+      --brand-dark: #0b1320;
+      --brand-accent: #1d4ed8;
+      --brand-accent-soft: #eff6ff;
+      --celeste-check: #0ea5e9;
+      --online-green: #16a34a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--ink-main);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #bgParticles {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .webapp-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      height: 92dvh;
+      max-height: 860px;
+      background: var(--surface);
+      border-radius: 18px;
+      border: 1px solid var(--border-mid);
+      box-shadow:
+        0 24px 64px rgba(15, 23, 42, 0.12),
+        0 4px 16px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: appEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes appEnter {
+      from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* TOPBAR */
+    .app-topbar {
+      background: var(--brand-dark);
+      color: #ffffff;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .app-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .app-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .app-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .app-sub {
+      font-size: 0.72rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulseGreen 2s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.07);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    /* BANNER DEL ASESOR CON AURICULAR Y MICRÓFONO */
+    .advisor-banner {
+      background: var(--surface-soft);
+      border-bottom: 1px solid var(--border-light);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .headset-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--brand-dark);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
+    }
+
+    .headset-online-dot {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--online-green);
+      border: 2px solid var(--surface);
+    }
+
+    .advisor-who {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--ink-main);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .role-tag {
+      font-size: 0.67rem;
+      font-weight: 600;
+      color: var(--brand-accent);
+      background: var(--brand-accent-soft);
+      padding: 2px 7px;
+      border-radius: 5px;
+    }
+
+    .advisor-detail {
+      font-size: 0.74rem;
+      color: var(--ink-faint);
+      margin-top: 2px;
+    }
+
+    /* FLUJO DE MENSAJES */
+    .stream-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .entry {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+      animation: fadeUp 0.25s ease-out;
+    }
+
+    .entry.bot {
+      align-self: flex-start;
+    }
+
+    .entry.user {
+      align-self: flex-end;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .entry-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--ink-faint);
+      margin-bottom: 4px;
+      padding: 0 4px;
+    }
+
+    .entry.user .entry-label {
+      text-align: right;
+    }
+
+    .bubble-box {
+      padding: 12px 15px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      line-height: 1.52;
+      color: var(--ink-main);
+    }
+
+    .entry.bot .bubble-box {
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-top-left-radius: 3px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .entry.user .bubble-box {
+      background: var(--brand-dark);
+      color: #ffffff;
+      border-top-right-radius: 3px;
+    }
+
+    .highlight-bold {
+      font-weight: 700;
+      color: #0b1320;
+      background: rgba(29, 78, 216, 0.08);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    .entry.user .highlight-bold {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 4px;
+      padding: 0 4px;
+      font-size: 0.67rem;
+      color: var(--ink-faint);
+    }
+
+    .entry.bot .entry-meta {
+      justify-content: flex-start;
+    }
+
+    .celeste-check {
+      display: inline-flex;
+      align-items: center;
+      color: var(--celeste-check);
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .celeste-check.confirmed {
+      color: #0284c7;
+      transform: scale(1.05);
+    }
+
+    /* OPCIONES RÁPIDAS EN PREGUNTAS PUNTUALES */
+    .quick-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      animation: fadeUp 0.22s ease-out;
+    }
+
+    .option-chip {
+      background: var(--surface);
+      color: var(--ink-main);
+      border: 1px solid var(--border-mid);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .option-chip:hover {
+      background: var(--brand-dark);
+      color: #ffffff;
+      border-color: var(--brand-dark);
+      transform: translateY(-1px);
+    }
+
+    .option-chip.primary-confirm {
+      background: var(--brand-dark);
+      color: #ffffff;
+      border-color: var(--brand-dark);
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.88rem;
+    }
+
+    .option-chip.primary-confirm:hover {
+      background: #1e293b;
+    }
+
+    /* INDICADOR DE ESCRITURA */
+    .typing-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 12px 15px;
+      background: var(--surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      border-top-left-radius: 3px;
+      width: fit-content;
+    }
+
+    .t-ball {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ink-faint);
+      animation: tBounce 1.3s infinite ease-in-out;
+    }
+
+    .t-ball:nth-child(2) { animation-delay: 0.15s; }
+    .t-ball:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes tBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    /* PLANILLA ESTILO FACTURA */
+    .invoice-card {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-mid);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+      animation: fadeUp 0.3s ease-out;
+    }
+
+    .invoice-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px dashed var(--border-mid);
+    }
+
+    .invoice-brand {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-main);
+    }
+
+    .invoice-sub {
+      font-size: 0.73rem;
+      color: var(--ink-faint);
+      margin-top: 2px;
+    }
+
+    .invoice-meta-right {
+      text-align: right;
+      font-size: 0.74rem;
+      color: var(--ink-sub);
+    }
+
+    .invoice-folio {
+      font-weight: 700;
+      color: var(--ink-main);
+    }
+
+    .invoice-body {
+      margin-top: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.62;
+      color: var(--ink-main);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 13px 14px;
+      white-space: pre-line;
+    }
+
+    .invoice-foot-note {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-mid);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--ink-sub);
+    }
+
+    .invoice-foot-note strong {
+      color: var(--ink-main);
+    }
+
+    .wa-send-btn {
+      margin-top: 14px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 10px;
+      background: var(--brand-dark);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .wa-send-btn:hover {
+      background: #1e293b;
+      transform: translateY(-1px);
+    }
+
+    /* COMPOSITOR */
+    .composer-bar {
+      padding: 13px 18px;
+      background: var(--surface);
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .composer-bar input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-mid);
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--ink-main);
+      background: var(--surface-soft);
+      outline: none;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .composer-bar input:focus {
+      background: var(--surface);
+      border-color: var(--brand-dark);
+    }
+
+    .composer-bar button[type="submit"] {
+      height: 42px;
+      padding: 0 20px;
+      border-radius: 10px;
+      border: none;
+      background: var(--brand-dark);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .composer-bar button[type="submit"]:hover:not(:disabled) {
+      background: #1e293b;
+    }
+
+    .composer-bar button[type="submit"]:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 580px) {
+      body { padding: 0; }
+      .webapp-shell {
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: none;
+      }
+      .entry { max-width: 90%; }
+      .invoice-top, .invoice-foot-note {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+      }
+      .invoice-meta-right { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="bgParticles"></canvas>
+
+  <div class="webapp-shell">
+    <header class="app-topbar">
+      <div class="app-brand">
+        <div class="app-logo" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 16.5C4 11.5 7.5 7.5 12 7.5C16.5 7.5 20 11.5 20 16.5"/>
+            <line x1="3" y1="19.5" x2="21" y2="19.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="app-name">tudeuda.ar</div>
+          <div class="app-sub">Conexión y búsqueda de soluciones para tus deudas</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="live-badge">
+          <span class="live-dot"></span>
+          <span>54 asesores en línea · 24/7</span>
+        </div>
+
+        <button type="button" class="icon-btn" id="audioBtn" title="Activar/silenciar sonido" aria-label="Activar o silenciar sonido">
+          <svg id="audioIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <section class="advisor-banner">
+      <div class="headset-avatar" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 14v-2a9 9 0 0 1 18 0v2"/>
+          <rect x="2" y="13" width="4" height="6" rx="1.5"/>
+          <rect x="18" y="13" width="4" height="6" rx="1.5"/>
+          <path d="M20 19v1a2 2 0 0 1-2 2h-4"/>
+        </svg>
+        <span class="headset-online-dot"></span>
+      </div>
+
+      <div>
+        <div class="advisor-who">
+          <span id="advisorName">Asignando asesor...</span>
+          <span class="role-tag">Asesor en línea</span>
+        </div>
+        <div class="advisor-detail">Sesión privada activa · Atención y tramiterío en Argentina</div>
+      </div>
+    </section>
+
+    <main class="stream-area" id="streamArea" aria-live="polite"></main>
+
+    <form class="composer-bar" id="composerForm">
+      <input
+        type="text"
+        id="inputField"
+        placeholder="Escribí tu respuesta..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="sendButton">Enviar</button>
+    </form>
+  </div>
+
+  <script>
+    /* ==========================================================
+       1. PARTÍCULAS SUTILES EN FONDO
+    ========================================================== */
+    const canvas = document.getElementById("bgParticles");
+    const ctx = canvas.getContext("2d");
+    let dots = [];
+
+    function sizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+
+    function createDots() {
+      const total = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 26000));
+      dots = Array.from({ length: total }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6 + 0.7,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        a: Math.random() * 0.22 + 0.08
+      }));
+    }
+
+    function loopDots() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const d of dots) {
+        d.x += d.vx;
+        d.y += d.vy;
+        if (d.x < 0) d.x = canvas.width;
+        if (d.x > canvas.width) d.x = 0;
+        if (d.y < 0) d.y = canvas.height;
+        if (d.y > canvas.height) d.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(15, 23, 42, ${d.a})`;
+        ctx.fill();
+      }
+      requestAnimationFrame(loopDots);
+    }
+
+    window.addEventListener("resize", () => {
+      sizeCanvas();
+      createDots();
+    });
+    sizeCanvas();
+    createDots();
+    loopDots();
+
+    /* ==========================================================
+       2. SONIDOS DE ENVÍO Y RECEPCIÓN
+    ========================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function tone(f1, f2, dur, vol, delay = 0) {
+      if (!soundEnabled) return;
+      const ac = getAudio();
+      if (!ac) return;
+      const now = ac.currentTime + delay;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(f1, now);
+      osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function playSent() { tone(480, 790, 0.07, 0.045, 0); }
+    function playReceived() {
+      tone(720, 580, 0.08, 0.04, 0);
+      tone(860, 960, 0.1, 0.035, 0.05);
+    }
+
+    const audioBtn = document.getElementById("audioBtn");
+    const audioIcon = document.getElementById("audioIcon");
+    audioBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      if (soundEnabled) {
+        getAudio();
+        playSent();
+        audioIcon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        `;
+      } else {
+        audioIcon.innerHTML = `
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        `;
+      }
+    });
+
+    /* ==========================================================
+       3. SESIÓN FIJA DE ASESOR + FLUJO CON OPCIONES PUNTUALES
+    ========================================================== */
+    const WHATSAPP_NUMBER = "5492645615296";
+
+    const ADVISORS = [
+      "Lucía Fernández",
+      "Martín Gómez",
+      "Valentina Sosa",
+      "Nicolás Pereyra",
+      "Camila Benítez",
+      "Facundo Romero",
+      "Agustina Morales",
+      "Sebastián Herrera",
+      "Florencia Castro",
+      "Tomás Medina",
+      "Julieta Ruiz",
+      "Matías Acosta"
+    ];
+
+    let sessionAdvisor = sessionStorage.getItem("tudeuda_webapp_advisor");
+    if (!sessionAdvisor) {
+      sessionAdvisor = ADVISORS[Math.floor(Math.random() * ADVISORS.length)];
+      sessionStorage.setItem("tudeuda_webapp_advisor", sessionAdvisor);
+    }
+    document.getElementById("advisorName").textContent = sessionAdvisor;
+
+    // Solo ciertas preguntas ofrecen opciones rápidas; otras son de escritura libre
+    const STEPS = [
+      {
+        key: "nombre_apellido",
+        label: "Nombre y apellido",
+        options: null,
+        html: () =>
+          `¡Hola! Te atiende <span class="highlight-bold">${esc(sessionAdvisor)}</span> desde <span class="highlight-bold">tudeuda.ar</span>. Tu consulta es <span class="highlight-bold">100% confidencial</span> y sin compromiso inicial.<br><br>Trabajamos conectando a las personas con alternativas y acuerdos reales para buscar <span class="highlight-bold">soluciones a sus deudas</span>.<br><br>Para empezar, ¿cuál es tu <span class="highlight-bold">nombre y apellido</span>?`
+      },
+      {
+        key: "edad",
+        label: "Edad",
+        options: null,
+        html: (d) =>
+          `Un gusto saludarte, <span class="highlight-bold">${esc(d.nombre_apellido)}</span>. ¿Qué <span class="highlight-bold">edad</span> tenés?`
+      },
+      {
+        key: "localidad",
+        label: "Localidad",
+        options: null,
+        html: () =>
+          `¿En qué <span class="highlight-bold">localidad y provincia</span> vivís actualmente?`
+      },
+      {
+        key: "dni",
+        label: "DNI",
+        options: null,
+        html: () =>
+          `¿Me pasás tu número de <span class="highlight-bold">DNI</span>? Lo utilizamos para <span class="highlight-bold">rastrear el estado de tu deuda</span> y ver qué opciones se pueden gestionar.`
+      },
+      {
+        key: "tipo_deuda",
+        label: "Tipo de deuda",
+        options: null,
+        html: () =>
+          `Escribí qué <span class="highlight-bold">tipo de deuda</span> tenés hoy (tarjetas, préstamos bancarios, financieras, servicios, etc.).`
+      },
+      {
+        key: "contacto_previo",
+        label: "Contactos o reclamos previos",
+        options: ["Sí, me contactaron", "Aún no me contactaron", "Solo llamados / mensajes"],
+        html: () =>
+          `Para conocer bien tu panorama: ¿ya te <span class="highlight-bold">contactaron o intimaron</span> por esta deuda, o todavía no recibiste reclamos?`
+      },
+      {
+        key: "trabajo_actual",
+        label: "Trabajo actual",
+        options: null,
+        html: () =>
+          `¿De qué <span class="highlight-bold">trabajás actualmente</span>?`
+      },
+      {
+        key: "ingreso_mensual",
+        label: "Ingreso mensual",
+        options: null,
+        html: () =>
+          `¿Cuál es tu <span class="highlight-bold">ingreso mensual aproximado</span>?`
+      },
+      {
+        key: "motivo_atraso",
+        label: "Motivo del atraso",
+        options: null,
+        html: () =>
+          `¿Por qué motivo se produjo el <span class="highlight-bold">atraso</span> en tus pagos?`
+      },
+      {
+        key: "organizacion",
+        label: "Organización de pagos",
+        options: ["Me cuesta organizarme", "El problema son los montos", "Ambas cosas"],
+        html: () =>
+          `¿Te cuesta <span class="highlight-bold">organizarte con los vencimientos</span>, o el problema principal pasa por el <span class="highlight-bold">monto de las cuotas</span>?`
+      },
+      {
+        key: "dificultades",
+        label: "Dificultades / Ansiedad",
+        options: ["Ansiedad y estrés", "Presión por reclamos", "Me cuesta dormir / preocupaciones"],
+        html: () =>
+          `¿Qué <span class="highlight-bold">dificultades</span> te genera esta situación hoy? Podés elegir una opción o escribirlo con tus palabras.`
+      },
+      {
+        key: "servicio_22000",
+        label: "Servicio de $22.000 (Trámite)",
+        options: ["Sí, cuento con los $22.000", "No los tengo hoy (no es problema)"],
+        html: () =>
+          `Te cuento con total claridad cómo trabajamos: en <span class="highlight-bold">tudeuda.ar</span> contamos con un servicio de <span class="highlight-bold">$22.000</span> destinado a realizar <span class="highlight-bold">todo el tramiterío</span> de relevamiento, gestión y búsqueda de soluciones para tu caso.<br><br>¿Hoy contás con los <span class="highlight-bold">$22.000</span> o no? <span class="highlight-bold">Si no los tenés ahora, no es un problema</span>: igual registramos tu ficha y te asesoramos para ver cómo avanzar.`
+      }
+    ];
+
+    const data = {};
+    let idx = 0;
+    let busy = false;
+    let awaitingSheetConfirmation = false;
+
+    const streamArea = document.getElementById("streamArea");
+    const composerForm = document.getElementById("composerForm");
+    const inputField = document.getElementById("inputField");
+    const sendButton = document.getElementById("sendButton");
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatUserBold(raw) {
+      const safe = esc(raw);
+      return safe.replace(/(\$\s?22\.?000|22\.?000|no los tengo|no es problema|sí|si)/gi, `<span class="highlight-bold">$1</span>`);
+    }
+
+    function currentHour() {
+      return new Date().toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function scrollBottom() {
+      streamArea.scrollTop = streamArea.scrollHeight;
+    }
+
+    function checkSvg() {
+      return `
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="18 6 9 17 4 12"></polyline>
+          <polyline points="22 10 13 21 11 19"></polyline>
+        </svg>
+      `;
+    }
+
+    function removeQuickOptions() {
+      const existing = document.getElementById("quickOptionsBox");
+      if (existing) existing.remove();
+    }
+
+    function renderQuickOptions(options, onSelect, isPrimaryConfirm = false) {
+      removeQuickOptions();
+      if (!options || !options.length) return;
+
+      const wrap = document.createElement("div");
+      wrap.className = "quick-options";
+      wrap.id = "quickOptionsBox";
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `option-chip ${isPrimaryConfirm ? "primary-confirm" : ""}`;
+        btn.textContent = opt;
+        btn.addEventListener("click", () => {
+          if (busy) return;
+          removeQuickOptions();
+          onSelect(opt);
+        });
+        wrap.appendChild(btn);
+      });
+
+      streamArea.appendChild(wrap);
+      scrollBottom();
+    }
+
+    function addEntry(htmlContent, sender = "bot") {
+      const entry = document.createElement("div");
+      entry.className = `entry ${sender}`;
+
+      const label = document.createElement("div");
+      label.className = "entry-label";
+      label.textContent = sender === "bot" ? `${sessionAdvisor} · tudeuda.ar` : "Vos";
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble-box";
+      bubble.innerHTML = htmlContent;
+
+      const meta = document.createElement("div");
+      meta.className = "entry-meta";
+      meta.innerHTML = `<span>${currentHour()}</span><span class="celeste-check">${checkSvg()}</span>`;
+
+      entry.appendChild(label);
+      entry.appendChild(bubble);
+      entry.appendChild(meta);
+      streamArea.appendChild(entry);
+      scrollBottom();
+
+      const chk = meta.querySelector(".celeste-check");
+      setTimeout(() => {
+        if (chk) chk.classList.add("confirmed");
+      }, 600);
+
+      if (sender === "bot") playReceived();
+      else playSent();
+    }
+
+    function showTyping() {
+      const entry = document.createElement("div");
+      entry.className = "entry bot";
+      entry.id = "typingEntry";
+
+      const label = document.createElement("div");
+      label.className = "entry-label";
+      label.textContent = `${sessionAdvisor} está escribiendo...`;
+
+      const box = document.createElement("div");
+      box.className = "typing-indicator";
+      box.innerHTML = `<span class="t-ball"></span><span class="t-ball"></span><span class="t-ball"></span>`;
+
+      entry.appendChild(label);
+      entry.appendChild(box);
+      streamArea.appendChild(entry);
+      scrollBottom();
+    }
+
+    function hideTyping() {
+      const el = document.getElementById("typingEntry");
+      if (el) el.remove();
+    }
+
+    function botSend(htmlText, options = null, onOptionPick = null, isPrimaryConfirm = false) {
+      busy = true;
+      inputField.disabled = true;
+      sendButton.disabled = true;
+      removeQuickOptions();
+
+      const plainLen = htmlText.replace(/<[^>]+>/g, "").length;
+      const pauseBefore = 400;
+      const typingMs = Math.min(1950, Math.max(850, plainLen * 13));
+
+      setTimeout(() => {
+        showTyping();
+        setTimeout(() => {
+          hideTyping();
+          addEntry(htmlText, "bot");
+          busy = false;
+
+          if (options && options.length) {
+            renderQuickOptions(options, onOptionPick, isPrimaryConfirm);
+          }
+
+          if (!isPrimaryConfirm && (idx < STEPS.length || awaitingSheetConfirmation)) {
+            inputField.disabled = false;
+            sendButton.disabled = false;
+            inputField.focus();
+          }
+        }, typingMs);
+      }, pauseBefore);
+    }
+
+    function handleAnswerValue(raw) {
+      const value = raw.trim();
+      if (!value || busy) return;
+
+      if (awaitingSheetConfirmation) {
+        addEntry(formatUserBold(value), "user");
+        awaitingSheetConfirmation = false;
+        inputField.value = "";
+        inputField.disabled = true;
+        sendButton.disabled = true;
+        setTimeout(() => {
+          renderInvoiceSheet();
+        }, 300);
+        return;
+      }
+
+      addEntry(formatUserBold(value), "user");
+      data[STEPS[idx].key] = value;
+      inputField.value = "";
+      idx++;
+
+      if (idx < STEPS.length) {
+        const nextStep = STEPS[idx];
+        botSend(nextStep.html(data), nextStep.options, (picked) => {
+          handleAnswerValue(picked);
+        });
+      } else {
+        awaitingSheetConfirmation = true;
+        const noticeHtml = `Listo, <span class="highlight-bold">${esc(data.nombre_apellido)}</span>. Ya se generó tu <span class="highlight-bold">planilla</span> con toda la información relevada.<br><br>Para avanzar, tenés que <span class="highlight-bold">enviarla a un asesor por WhatsApp</span> al <span class="highlight-bold">2645615296</span> donde te asesorarán en la totalidad de tu deuda.`;
+
+        botSend(
+          noticeHtml,
+          ["Perfecto, enviame la planilla"],
+          (picked) => {
+            handleAnswerValue(picked);
+          },
+          true
+        );
+      }
+    }
+
+    function renderInvoiceSheet() {
+      const folio = "FAC-" + Math.floor(100000 + Math.random() * 900000);
+      const fechaHoy = new Date().toLocaleDateString("es-AR");
+
+      const lines = [
+        "==========================================",
+        "TUDEUDA.AR — COMPROBANTE / PLANILLA DE CASO",
+        "==========================================",
+        `Titular: ${data.nombre_apellido}`,
+        `Edad: ${data.edad}`,
+        `Localidad: ${data.localidad}`,
+        `DNI: ${data.dni}`,
+        "------------------------------------------",
+        `Tipo de deuda: ${data.tipo_deuda}`,
+        `Contactos previos: ${data.contacto_previo}`,
+        `Trabajo actual: ${data.trabajo_actual}`,
+        `Ingreso mensual: ${data.ingreso_mensual}`,
+        `Motivo del atraso: ${data.motivo_atraso}`,
+        `Organización de pagos: ${data.organizacion}`,
+        `Dificultades / Ansiedad: ${data.dificultades}`,
+        "------------------------------------------",
+        `Servicio de tramiterío ($22.000): ${data.servicio_22000}`,
+        `Asesor de sesión: ${sessionAdvisor}`,
+        "=========================================="
+      ].join("\n");
+
+      const waHref = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines)}`;
+
+      const card = document.createElement("div");
+      card.className = "invoice-card";
+      card.innerHTML = `
+        <div class="invoice-top">
+          <div>
+            <div class="invoice-brand">tudeuda.ar · Planilla Detallada</div>
+            <div class="invoice-sub">Gestión y búsqueda de soluciones para deudas</div>
+          </div>
+          <div class="invoice-meta-right">
+            <div class="invoice-folio">${folio}</div>
+            <div>Fecha: ${fechaHoy}</div>
+          </div>
+        </div>
+        <div class="invoice-body">${esc(lines)}</div>
+        <div class="invoice-foot-note">
+          <span>Destino de asesoramiento: <strong>WhatsApp 2645615296</strong></span>
+          <span>Servicio trámite: <strong>$22.000</strong></span>
+        </div>
+        <a class="wa-send-btn" href="${waHref}" target="_blank" rel="noopener noreferrer">
+          <span>Enviar planilla a WhatsApp (2645615296)</span>
+        </a>
+      `;
+
+      streamArea.appendChild(card);
+      scrollBottom();
+      playReceived();
+    }
+
+    // Inicio
+    botSend(STEPS[0].html(data), STEPS[0].options, (picked) => {
+      handleAnswerValue(picked);
+    });
+
+    composerForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleAnswerValue(inputField.value);
+    });
+  </script>
+</body>
+</html>
