@@ -143,6 +143,11 @@
       transform: translateY(0px) scale(0.98);
     }
 
+    .btn-edi-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     @keyframes gradientShift {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
@@ -188,7 +193,7 @@
   <!-- Interactive Particle Field -->
   <canvas id="particleCanvas"></canvas>
 
-  <!-- Floating Notification Toast Container (Replaces alert()) -->
+  <!-- Floating Notification Toast Container -->
   <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
   <!-- Main Studio Wrapper -->
@@ -281,7 +286,7 @@
                   </div>
                 </div>
               </div>
-              <button type="button" id="changeVideoBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 shrink-0 transition">
+              <button type="button" id="changeVideoBtn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/15 text-white border border-white/15 shrink-0 transition cursor-pointer">
                 Cambiar video
               </button>
             </div>
@@ -389,7 +394,7 @@
             <!-- Custom Switch -->
             <label class="relative inline-flex items-center cursor-pointer shrink-0">
               <input type="checkbox" id="appleEmojiToggle" class="sr-only peer" checked />
-              <div class="w-13 h-7 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[22px] after:w-[22px] after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-violet-600 peer-checked:to-fuchsia-500 shadow-inner border border-white/15"></div>
+              <div class="w-12 h-7 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 after:content-[''] after:absolute after:top-[3px] after:left-[3px] after:bg-white after:rounded-full after:h-[22px] after:w-[22px] after:transition-all peer-checked:bg-gradient-to-r peer-checked:from-violet-600 peer-checked:to-fuchsia-500 shadow-inner border border-white/15"></div>
             </label>
           </div>
 
@@ -451,12 +456,12 @@
             </div>
 
             <div id="autoTranscriptDisplay" class="min-h-[48px] max-h-24 overflow-y-auto rounded-xl bg-black/40 border border-white/5 px-3 py-2 text-xs text-slate-300 leading-relaxed">
-              Sube tu video y pulsa <strong class="text-purple-300">"Generar Edición"</strong>. Edi analizará automáticamente todo el audio, eliminará silencios y generará los subtítulos reales abajo del video.
+              Sube tu video o prueba el video demo y pulsa <strong class="text-purple-300">"Generar Edición"</strong>. Edi analizará el audio, recortará silencios y pondrá los subtítulos automáticos abajo del video.
             </div>
 
             <div id="acousticStatsBar" class="hidden flex flex-wrap items-center gap-2 text-[11px] text-purple-300">
               <span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-400/20" id="detectedSegmentsBadge">0 tomas vocales</span>
-              <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/20 text-emerald-300" id="silenceTrimmedBadge">0.0s de silencios eliminados</span>
+              <span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/20 text-emerald-300" id="silenceTrimmedBadge">0.0s de silencios recortados</span>
             </div>
           </div>
 
@@ -621,6 +626,7 @@
     // =========================================================================
     (function initParticleSystem() {
       const canvas = document.getElementById('particleCanvas');
+      if (!canvas) return;
       const pCtx = canvas.getContext('2d');
       let width = 0;
       let height = 0;
@@ -676,7 +682,6 @@
           if (p.x < 0 || p.x > width) p.vx *= -1;
           if (p.y < 0 || p.y > height) p.vy *= -1;
 
-          // Subtle mouse repulsion
           const dx = p.x - mouse.x;
           const dy = p.y - mouse.y;
           const dist = Math.hypot(dx, dy);
@@ -691,7 +696,6 @@
           pCtx.fillStyle = p.color;
           pCtx.fill();
 
-          // Connect nearby violet particles
           for (let j = i + 1; j < particles.length; j++) {
             const p2 = particles[j];
             const linkDist = Math.hypot(p.x - p2.x, p.y - p2.y);
@@ -713,7 +717,7 @@
     })();
 
     // =========================================================================
-    // 2. APPLICATION STATE & CONFIGURATION
+    // 2. APPLICATION STATE, DOM REFERENCES & UTILITIES
     // =========================================================================
     const state = {
       hasVideo: false,
@@ -723,9 +727,9 @@
       isPlaying: false,
       isMuted: false,
       isExporting: false,
-      format: 'tiktok',       // 'tiktok' | 'reels' | 'shorts'
-      cutPace: 'dynamic',     // 'dynamic' | 'balanced' | 'cinematic'
-      subStyle: 'hormozi',    // 'hormozi' | 'neon' | 'clean'
+      format: 'tiktok',
+      cutPace: 'dynamic',
+      subStyle: 'hormozi',
       appleEmojis: true,
       colorGrade: true,
       autoZoom: true,
@@ -735,18 +739,30 @@
       duration: 14,
       virtualTime: 0,
       lastFrameTimestamp: 0,
-      voiceSegments: [],      // Real acoustic VAD segments [{ start, end, energy }]
-      audioBuffer: null,      // Decoded AudioBuffer for real waveform & MP4 audio encoding
+      voiceSegments: [],
+      audioBuffer: null,
       trimmedSeconds: 0,
-      detectedTranscript: '', // Automatically transcribed text from the video audio
-      timedSpeechWords: [],   // Words with exact timestamps [{ word, time }]
-      cuts: [],               // Array of { start, end, skipOffset, zoom, panX }
-      captions: []            // Array of { start, end, words: [], emoji: '' }
+      detectedTranscript: '',
+      timedSpeechWords: [],
+      cuts: [],
+      captions: []
     };
 
-    // DOM References
     const dom = {
-// ... existing code ... -->
+      toastContainer: document.getElementById('toastContainer'),
+      loadDemoBtn: document.getElementById('loadDemoBtn'),
+      statusDot: document.getElementById('statusDot'),
+      statusLabel: document.getElementById('statusLabel'),
+      fileBadge: document.getElementById('fileBadge'),
+      videoFileInput: document.getElementById('videoFileInput'),
+      dropzone: document.getElementById('dropzone'),
+      uploadEmptyState: document.getElementById('uploadEmptyState'),
+      uploadLoadedState: document.getElementById('uploadLoadedState'),
+      metaFileName: document.getElementById('metaFileName'),
+      metaDuration: document.getElementById('metaDuration'),
+      metaResolution: document.getElementById('metaResolution'),
+      metaSize: document.getElementById('metaSize'),
+      changeVideoBtn: document.getElementById('changeVideoBtn'),
       appleEmojiToggle: document.getElementById('appleEmojiToggle'),
       emojiPreviewStrip: document.getElementById('emojiPreviewStrip'),
       colorGradeToggle: document.getElementById('colorGradeToggle'),
@@ -760,28 +776,103 @@
       acousticStatsBar: document.getElementById('acousticStatsBar'),
       detectedSegmentsBadge: document.getElementById('detectedSegmentsBadge'),
       silenceTrimmedBadge: document.getElementById('silenceTrimmedBadge'),
-
       generateEditBtn: document.getElementById('generateEditBtn'),
-// ... existing code ... -->
+      generateBtnText: document.getElementById('generateBtnText'),
+      processingPanel: document.getElementById('processingPanel'),
+      processingStepText: document.getElementById('processingStepText'),
+      processingPercent: document.getElementById('processingPercent'),
+      processingBar: document.getElementById('processingBar'),
+      toggleSafeZonesBtn: document.getElementById('toggleSafeZonesBtn'),
+      editedStatusPill: document.getElementById('editedStatusPill'),
+      sourceVideo: document.getElementById('sourceVideo'),
+      studioCanvas: document.getElementById('studioCanvas'),
+      socialSafeOverlay: document.getElementById('socialSafeOverlay'),
+      platformBadgeOverlay: document.getElementById('platformBadgeOverlay'),
+      canvasPlayOverlayBtn: document.getElementById('canvasPlayOverlayBtn'),
+      centerPlayIcon: document.getElementById('centerPlayIcon'),
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      playPauseIcon: document.getElementById('playPauseIcon'),
+      restartBtn: document.getElementById('restartBtn'),
+      muteBtn: document.getElementById('muteBtn'),
+      muteIcon: document.getElementById('muteIcon'),
+      currentTimeDisplay: document.getElementById('currentTimeDisplay'),
+      totalTimeDisplay: document.getElementById('totalTimeDisplay'),
+      cutCountLabel: document.getElementById('cutCountLabel'),
+      timelineContainer: document.getElementById('timelineContainer'),
+      cutsTrack: document.getElementById('cutsTrack'),
+      subsTrack: document.getElementById('subsTrack'),
+      playhead: document.getElementById('playhead'),
+      exportVideoBtn: document.getElementById('exportVideoBtn'),
+      exportBtnLabel: document.getElementById('exportBtnLabel'),
+      exportSrtBtn: document.getElementById('exportSrtBtn'),
+      exportProgressBox: document.getElementById('exportProgressBox'),
+      exportProgressText: document.getElementById('exportProgressText'),
+      exportProgressPct: document.getElementById('exportProgressPct'),
+      exportProgressFill: document.getElementById('exportProgressFill')
+    };
+
+    const ctx = dom.studioCanvas.getContext('2d');
+
+    function showToast(message, type = 'info') {
+      if (!dom.toastContainer) return;
+      const styles = {
+        success: 'bg-emerald-950/90 border-emerald-400/50 text-emerald-100',
+        warning: 'bg-amber-950/90 border-amber-400/50 text-amber-100',
+        info: 'bg-purple-950/90 border-purple-400/50 text-purple-100'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-semibold shadow-2xl backdrop-blur-md transition-all duration-300 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      dom.toastContainer.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function formatTime(seconds) {
+      const safe = Math.max(0, Number(seconds) || 0);
+      const mins = Math.floor(safe / 60);
+      const secs = (safe % 60).toFixed(1).padStart(4, '0');
+      return `${String(mins).padStart(2, '0')}:${secs}`;
+    }
+
+    function formatSrtTimestamp(seconds) {
+      const safe = Math.max(0, Number(seconds) || 0);
+      const hrs = Math.floor(safe / 3600);
+      const mins = Math.floor((safe % 3600) / 60);
+      const secs = Math.floor(safe % 60);
+      const ms = Math.floor((safe % 1) * 1000);
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+    }
+
+    function updateMuteIcon() {
+      if (!dom.muteIcon) return;
+      dom.muteIcon.setAttribute('data-lucide', state.isMuted ? 'volume-x' : 'volume-2');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     // =========================================================================
-    // 4. VIDEO FILE UPLOAD, REAL ACOUSTIC ANALYSIS & AUTOMATIC SPEECH DETECTION
+    // 3. VIDEO UPLOAD, REAL ACOUSTIC VAD & AUTOMATIC SPEECH RECOGNITION
     // =========================================================================
     async function analyzeAudioTrackFromFile(file) {
+      let audioCtx = null;
       try {
         const arrayBuffer = await file.arrayBuffer();
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const audioCtx = new AudioCtx();
+        if (!AudioCtx) return [];
+        audioCtx = new AudioCtx();
         const decoded = await audioCtx.decodeAudioData(arrayBuffer);
         state.audioBuffer = decoded;
 
         const channelData = decoded.getChannelData(0);
         const sampleRate = decoded.sampleRate;
-        const windowSize = Math.floor(sampleRate * 0.04); // 40ms high-precision frame window
+        const windowSize = Math.max(1, Math.floor(sampleRate * 0.04));
         const rmsValues = [];
-
-        let maxRms = 0;
-        let noiseFloorSum = 0;
         const sortedRms = [];
+        let maxRms = 0;
 
         for (let i = 0; i < channelData.length; i += windowSize) {
           let sum = 0;
@@ -795,7 +886,6 @@
           if (rms > maxRms) maxRms = rms;
         }
 
-        // Adaptive noise-floor + speech peak thresholding for pro jump-cuts
         sortedRms.sort((a, b) => a - b);
         const p20Noise = sortedRms[Math.floor(sortedRms.length * 0.2)] || 0.004;
         const threshold = Math.max(p20Noise * 2.6, maxRms * 0.14, 0.01);
@@ -812,7 +902,6 @@
 
           if (active && !inSpeech) {
             inSpeech = true;
-            // 90ms pre-roll padding so first consonant is never clipped
             segStart = Math.max(0, t - 0.09);
             segEnergySum = rmsValues[w];
             segSamples = 1;
@@ -820,11 +909,9 @@
             segEnergySum += rmsValues[w];
             segSamples++;
           } else if (!active && inSpeech) {
-            // Hangover check (240ms) to bridge natural intra-word pauses
             const lookahead = rmsValues.slice(w + 1, w + 7).some(v => v >= threshold);
             if (!lookahead) {
               inSpeech = false;
-              // 110ms post-roll tail for natural breath decay
               const segEnd = Math.min(decoded.duration, t + 0.11);
               if (segEnd - segStart >= 0.22) {
                 rawSegments.push({
@@ -845,7 +932,6 @@
           });
         }
 
-        // Merge segments separated by tiny gaps (< 0.18s) for clean broadcast pacing
         const merged = [];
         for (const seg of rawSegments) {
           if (merged.length > 0 && seg.start - merged[merged.length - 1].end < 0.18) {
@@ -855,11 +941,14 @@
           }
         }
 
-        await audioCtx.close();
         return merged;
       } catch (err) {
-        console.warn('No se pudo decodificar pista de audio:', err);
+        console.warn('Análisis de audio no disponible:', err);
         return [];
+      } finally {
+        if (audioCtx) {
+          try { await audioCtx.close(); } catch (_) {}
+        }
       }
     }
 
@@ -873,7 +962,14 @@
       }
 
       return new Promise((resolve) => {
-        const recognition = new SpeechRecognition();
+        let recognition;
+        try {
+          recognition = new SpeechRecognition();
+        } catch (_) {
+          resolve(false);
+          return;
+        }
+
         recognition.lang = 'es-ES';
         recognition.continuous = true;
         recognition.interimResults = true;
@@ -933,7 +1029,6 @@
         recognition.onerror = () => finish();
         recognition.onend = () => finish();
 
-        // Play video audio cleanly so SpeechRecognition captures every spoken word
         dom.sourceVideo.muted = false;
         state.isMuted = false;
         updateMuteIcon();
@@ -953,14 +1048,27 @@
         };
         dom.sourceVideo.addEventListener('ended', onEnded);
 
-        // Safety timeout for long clips (up to 35s scan window)
         setTimeout(finish, Math.min(35000, (state.duration + 1.5) * 1000));
       });
     }
 
+    function updateAcousticStatsUI() {
+      if (!state.voiceSegments.length) {
+        dom.acousticStatsBar.classList.add('hidden');
+        return;
+      }
+      const totalSpeech = state.voiceSegments.reduce((acc, s) => acc + (s.end - s.start), 0);
+      const silenceSec = Math.max(0, state.duration - totalSpeech);
+      state.trimmedSeconds = silenceSec;
+
+      dom.acousticStatsBar.classList.remove('hidden');
+      dom.detectedSegmentsBadge.textContent = `${state.voiceSegments.length} tomas de voz`;
+      dom.silenceTrimmedBadge.textContent = `${silenceSec.toFixed(1)}s de silencios recortados`;
+    }
+
     async function handleVideoFile(file) {
       if (!file || !file.type.startsWith('video/')) {
-        showToast('Por favor selecciona un archivo de video válido (MP4, MOV, WebM).', 'warning');
+        showToast('Selecciona un archivo de video válido (MP4, MOV, WebM).', 'warning');
         return;
       }
 
@@ -1011,20 +1119,6 @@
       };
     }
 
-    function updateAcousticStatsUI() {
-      if (!state.voiceSegments.length) {
-        dom.acousticStatsBar.classList.add('hidden');
-        return;
-      }
-      const totalSpeech = state.voiceSegments.reduce((acc, s) => acc + (s.end - s.start), 0);
-      const silenceSec = Math.max(0, state.duration - totalSpeech);
-      state.trimmedSeconds = silenceSec;
-
-      dom.acousticStatsBar.classList.remove('hidden');
-      dom.detectedSegmentsBadge.textContent = `${state.voiceSegments.length} tomas de voz`;
-      dom.silenceTrimmedBadge.textContent = `${silenceSec.toFixed(1)}s de silencios recortados`;
-    }
-
     dom.dropzone.addEventListener('click', () => dom.videoFileInput.click());
     dom.changeVideoBtn.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1070,6 +1164,7 @@
       dom.uploadLoadedState.classList.remove('hidden');
       dom.fileBadge.classList.remove('hidden');
       dom.fileBadge.textContent = 'Modo Demo Estudio';
+      dom.editedStatusPill.classList.add('hidden');
       dom.acousticStatsBar.classList.add('hidden');
       dom.autoTranscriptDisplay.textContent = 'Clip de demostración listo. Haz clic en "Generar Edición" para ver los cortes y subtítulos automáticos.';
       dom.metaFileName.textContent = 'clip_creador_viral_raw.mp4';
@@ -1083,7 +1178,7 @@
     });
 
     // =========================================================================
-    // 5. AUTOMATIC AI EDITING ENGINE (REAL VAD CUTS, CAPTIONS & APPLE EMOJIS)
+    // 4. AUTOMATIC AI EDITING ENGINE (REAL VAD CUTS, CAPTIONS & APPLE EMOJIS)
     // =========================================================================
     const EMOJI_DICTIONARY = [
       { keywords: ['video', 'videos', 'editar', 'edicion', 'edición', 'cámara', 'clip', 'grabar'], emoji: '🎬' },
@@ -1110,7 +1205,6 @@
     }
 
     function generateSmartCaptions(duration) {
-      // 1. If we captured exact timestamped words from the video audio, group them in clean 3-4 word lines
       if (state.timedSpeechWords.length > 0) {
         const captions = [];
         let i = 0;
@@ -1134,7 +1228,6 @@
         return captions;
       }
 
-      // 2. Use detected transcript or natural voice-cadence demo script aligned strictly to detected voice segments
       const fallbackDemoScript =
         "¿Quieres que tus videos se vean súper profesionales sin perder horas editando? " +
         "Edi el Editor analiza todo tu video, recorta los silencios y crea subtítulos automáticos. " +
@@ -1144,7 +1237,7 @@
         ? state.detectedTranscript
         : fallbackDemoScript;
 
-      const rawWords = sourceText.replace(/\s+/g, ' ').split(' ');
+      const rawWords = sourceText.replace(/\s+/g, ' ').trim().split(' ');
       const chunks = [];
       let i = 0;
       while (i < rawWords.length) {
@@ -1206,7 +1299,6 @@
 
     function generateSmartJumpCuts(duration) {
       if (state.voiceSegments.length > 1) {
-        // Pro rhythmic sub-cuts inside long monologues + strict silence excision
         const proCuts = [];
         const maxSubShot = state.cutPace === 'dynamic' ? 2.4 : (state.cutPace === 'balanced' ? 3.5 : 5.0);
         let shotCounter = 0;
@@ -1334,7 +1426,7 @@
       dom.toggleSafeZonesBtn.textContent = `Guías UI: ${state.showSafeZones ? 'ON' : 'OFF'}`;
     });
 
-    // Main "Generar Edición" Workflow (100% Automatic Video Analysis + Subtitles + Jump-Cuts)
+    // Main "Generar Edición" Workflow
     dom.generateEditBtn.addEventListener('click', async () => {
       if (dom.generateEditBtn.disabled) return;
 
@@ -1345,7 +1437,6 @@
       dom.statusDot.className = 'w-2 h-2 rounded-full bg-fuchsia-400 animate-ping';
       dom.statusLabel.textContent = 'Analizando Audio...';
 
-      // Step 1: Acoustic VAD Silence Detection
       dom.processingStepText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span> Escaneando ondas de audio y detectando silencios...`;
       dom.processingBar.style.width = '22%';
       dom.processingPercent.textContent = '22%';
@@ -1356,7 +1447,6 @@
       }
       await new Promise(r => setTimeout(r, 300));
 
-      // Step 2: Automatic Speech-to-Text Recognition from the video's audio
       if (state.hasVideo && !state.detectedTranscript) {
         dom.processingStepText.innerHTML = `<span class="inline-block w-2 h-2 rounded-full bg-fuchsia-400 animate-ping"></span> Transcribiendo automáticamente lo que dice el video...`;
         dom.processingBar.style.width = '50%';
@@ -1369,7 +1459,6 @@
         await new Promise(r => setTimeout(r, 350));
       }
 
-      // Step 3: Pro Jump-Cuts, Bottom Subtitles & Vignette Mastering
       const finalSteps = [
         { pct: 75, text: 'Aplicando recortes profesionales en cada silencio...' },
         { pct: 90, text: state.appleEmojis ? 'Sincronizando subtítulos inferiores + emojis iPhone...' : 'Sincronizando subtítulos profesionales abajo...' },
@@ -1415,7 +1504,7 @@
     });
 
     // =========================================================================
-    // 6. REAL-TIME 9:16 STUDIO CANVAS RENDERER
+    // 5. REAL-TIME 9:16 STUDIO CANVAS RENDERER
     // =========================================================================
     function syncCanvasResolution() {
       dom.studioCanvas.width = 720;
@@ -1436,7 +1525,6 @@
         ctx.filter = 'none';
       }
 
-      // Draw blurred background fill for horizontal/square videos
       const bgScale = Math.max(cw / vw, ch / vh) * 1.15;
       const bgW = vw * bgScale;
       const bgH = vh * bgScale;
@@ -1445,7 +1533,6 @@
       ctx.drawImage(dom.sourceVideo, (cw - bgW) / 2, (ch - bgH) / 2, bgW, bgH);
       ctx.restore();
 
-      // Draw main cropped/centered 9:16 subject frame with Jump-Cut Zoom & Pan
       const baseScale = Math.max(cw / vw, ch / vh);
       const finalScale = baseScale * (state.isEdited && state.autoZoom ? zoom : 1);
       const drawW = vw * finalScale;
@@ -1469,7 +1556,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, cw, ch);
 
-      // Animated studio glow rings simulating a creator talking on camera
       const effectiveZoom = state.isEdited && state.autoZoom ? zoom : 1;
       const effectivePan = state.isEdited && state.autoZoom ? panX : 0;
 
@@ -1486,7 +1572,6 @@
       ctx.arc(0, 0, 260 + pulse, 0, Math.PI * 2);
       ctx.fill();
 
-      // Stylized Creator Avatar Silhouette in Studio Light
       ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
       ctx.beginPath();
       ctx.arc(0, -45, 72, 0, Math.PI * 2);
@@ -1496,7 +1581,6 @@
       ctx.roundRect(-130, 45, 260, 210, 90);
       ctx.fill();
 
-      // Audio Waveform Visualizer Bars
       const barCount = 18;
       const barWidth = 10;
       const gap = 8;
@@ -1552,16 +1636,13 @@
       const progress = Math.min(1, Math.max(0, (t - activeCap.start) / Math.max(0.05, activeCap.end - activeCap.start)));
       const activeWordIdx = Math.min(activeCap.words.length - 1, Math.floor(progress * activeCap.words.length));
 
-      // Pop-in scale spring animation
       const popAge = (t - activeCap.start);
       const popScale = popAge < 0.09 ? (0.88 + (popAge / 0.09) * 0.15) : 1.0;
 
-      // Positioned cleanly in the professional lower-third subtitle zone (above social bottom bar)
       ctx.save();
       ctx.translate(cw / 2, ch * 0.78);
       ctx.scale(popScale, popScale);
 
-      // 1. Render iPhone / Apple Emoji Floating Above Subtitle Line (If Enabled)
       if (state.appleEmojis && activeCap.emoji) {
         const bounceY = Math.sin(t * 10) * 5;
         ctx.font = '74px "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
@@ -1572,7 +1653,6 @@
         ctx.fillText(activeCap.emoji, 0, -78 + bounceY);
       }
 
-      // 2. Measure & Auto-Fit Font Size so long words never clip horizontally
       let fontSize = 44;
       const maxLineWidth = cw * 0.86;
       ctx.font = `900 ${fontSize}px "Plus Jakarta Sans", Inter, sans-serif`;
@@ -1588,7 +1668,6 @@
         totalWidth = wordWidths.reduce((a, b) => a + b, 0) + spaceWidth * (activeCap.words.length - 1);
       }
 
-      // Optional dark pill backdrop for Clean / Neon styles
       if (state.subStyle === 'clean' || state.subStyle === 'neon') {
         ctx.fillStyle = state.subStyle === 'neon' ? 'rgba(20, 8, 46, 0.85)' : 'rgba(5, 5, 12, 0.8)';
         ctx.beginPath();
@@ -1653,7 +1732,6 @@
           }
         }
 
-        // Determine active Pro Jump-Cut zoom/pan and strict silence excision
         let currentZoom = 1.0;
         let currentPanX = 0;
         if (state.isEdited && state.cuts.length) {
@@ -1662,13 +1740,11 @@
             currentZoom = activeCut.zoom;
             currentPanX = activeCut.panX;
           } else if (state.isPlaying && state.voiceSegments.length > 0) {
-            // Skip any silent region immediately to the next spoken segment
             const nextVoice = state.voiceSegments.find(s => s.start > state.virtualTime);
             if (nextVoice) {
               state.virtualTime = nextVoice.start;
               if (state.hasVideo) dom.sourceVideo.currentTime = nextVoice.start;
             } else {
-              // Loop cleanly back to the first spoken segment
               const firstStart = state.voiceSegments[0].start;
               state.virtualTime = firstStart;
               if (state.hasVideo) dom.sourceVideo.currentTime = firstStart;
@@ -1684,13 +1760,9 @@
           drawDemoBackground(state.virtualTime, currentZoom, currentPanX);
         }
 
-        // Apply optional Cinematic Vignette around the video frame
         drawCinematicVignette();
-
-        // Render Automatic Bottom Subtitles + iPhone/Apple Emojis
         drawDynamicCaptionsAndEmojis(state.virtualTime);
 
-        // Update Timecode & Playhead UI
         dom.currentTimeDisplay.textContent = formatTime(state.virtualTime);
         const pct = Math.min(100, (state.virtualTime / Math.max(0.1, state.duration)) * 100);
         dom.playhead.style.left = `${pct}%`;
@@ -1700,7 +1772,7 @@
     }
 
     // =========================================================================
-    // 7. TIMELINE TRACKS & PLAYBACK CONTROLS
+    // 6. TIMELINE TRACKS & PLAYBACK CONTROLS
     // =========================================================================
     function buildDefaultTimelinePlaceholders() {
       dom.cutsTrack.innerHTML = `<div class="w-full h-full rounded bg-purple-900/35 border border-purple-500/20 flex items-center justify-center text-[9px] text-purple-300/70">Clip Original Completo</div>`;
@@ -1795,7 +1867,7 @@
     });
 
     // =========================================================================
-    // 8. REAL .MP4 EXPORT (H.264 + AAC FOR iOS FOTOTECA / ANDROID) & SRT
+    // 7. REAL .MP4 EXPORT (H.264 + AAC FOR iOS FOTOTECA / ANDROID) & SRT
     // =========================================================================
     function deliverMp4BlobToDevice(mp4Blob, filename) {
       const mp4File = new File([mp4Blob], filename, { type: 'video/mp4' });
@@ -1828,7 +1900,7 @@
       showToast(`¡Archivo ${filename} descargado! Listo para tu Fototeca/Galería 🎉`, 'success');
     }
 
-    async function exportWithWebCodecsMp4(filename) {
+    async function exportWithWebCodecsMp4() {
       const width = dom.studioCanvas.width;
       const height = dom.studioCanvas.height;
       const fps = 30;
@@ -1970,6 +2042,10 @@
 
     function exportWithNativeMediaRecorderMp4() {
       return new Promise((resolve, reject) => {
+        if (typeof dom.studioCanvas.captureStream !== 'function' || typeof MediaRecorder === 'undefined') {
+          reject(new Error('MediaRecorder unavailable'));
+          return;
+        }
         const canvasStream = dom.studioCanvas.captureStream(30);
 
         if (state.hasVideo && typeof dom.sourceVideo.captureStream === 'function') {
@@ -2043,7 +2119,7 @@
         let mp4Blob = null;
 
         if (typeof VideoEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
-          mp4Blob = await exportWithWebCodecsMp4(filename);
+          mp4Blob = await exportWithWebCodecsMp4();
         } else {
           mp4Blob = await exportWithNativeMediaRecorderMp4();
         }
@@ -2053,7 +2129,7 @@
         deliverMp4BlobToDevice(mp4Blob, filename);
       } catch (err) {
         console.error(err);
-        showToast('No se pudo codificar en MP4 en este navegador. Intenta en Safari o Chrome actualizado.', 'warning');
+        showToast('No se pudo codificar en MP4 en este navegador. Prueba en Chrome o Safari actualizado.', 'warning');
       } finally {
         state.isExporting = false;
         dom.exportVideoBtn.disabled = false;
@@ -2062,7 +2138,6 @@
       }
     });
 
-    // Export SRT Subtitles File
     dom.exportSrtBtn.addEventListener('click', () => {
       if (!state.isEdited || !state.captions.length) {
         showToast('Primero genera la edición automática para crear los subtítulos.', 'warning');
@@ -2082,7 +2157,7 @@
     });
 
     // =========================================================================
-    // 9. BOOTSTRAP STUDIO ON LOAD
+    // 8. BOOTSTRAP STUDIO ON LOAD
     // =========================================================================
     window.addEventListener('load', () => {
       if (window.lucide) window.lucide.createIcons();
